@@ -1,138 +1,173 @@
 # LISMS Virtual Lab
 
-## 本地体验
+## Local Experience
 
-把 ZIP 解压到普通文件夹，保留目录结构，使用支持 WebGL 的 Chrome 或 Edge 打开 index.html。无需安装软件包或启动服务器。右上角 EN 或 CN 显示当前语言，点击即可切换。照片原有文字、厂牌、型号和快捷键保留原样。建议横屏体验。
+Extract the ZIP archive into a local folder while preserving its directory structure. Open `index.html` using a WebGL-compatible browser such as Chrome or Edge. No package installation or local server is required.
 
-- WASD 或方向键移动，Shift 加速，鼠标拖动环视，Q 和 E 左右转向。
-- 在手机上用左侧摇杆移动，滑动屏幕环视。
-- 靠近并面向设备，点击出现的名称查看介绍。
-- L 开关自由环视，无需按住鼠标左键。浏览器允许时锁定光标。若浏览器限制锁定，仍会隐藏光标，并在鼠标停靠画面边缘时连续转向。Esc 可释放鼠标，F 查看附近设备。
-- M 打开 12 个拍摄机位。V 或右下角按钮切换实景。滚轮缩放，视野、水平和俯仰角在两种模式间共享。R 回到起点并重置视野。
-- 每张实景照片只有一个拍摄位置。自由走动后按 V 会对齐到本区最近的估算机位，返回三维时留在该机位。按 B 可恢复对齐前的位置并保留最新的观察方向。地图圆点表示机位，底部按钮显示机位号。
-- 按 ? 按钮查看操作。三维模式支持连续移动，全景模式是固定视点。
+The EN or CN indicator in the upper-right corner shows the current language. Click it to switch languages. Original text in photographs, manufacturer names, equipment models and keyboard shortcuts remain unchanged. Landscape orientation is recommended.
+
+- Use WASD or the arrow keys to move, Shift to move faster, mouse dragging to look around, and Q and E to turn left and right.
+- On mobile devices, use the joystick on the left to move and swipe across the screen to look around.
+- Approach and face a piece of equipment, then click its displayed name to view its information.
+- Press L to toggle free-look mode without holding the left mouse button. The cursor is locked when permitted by the browser. If pointer lock is restricted, the cursor remains hidden, and moving it towards the edge of the viewport enables continuous rotation. Press Esc to release the cursor and F to view nearby equipment.
+- Press M to access the 12 panorama stations. Press V or use the button in the lower-right corner to switch between the 3D scene and the real-world panorama. Use the mouse wheel to zoom. Field of view, yaw and pitch are shared between both modes. Press R to return to the starting position and reset the view.
+- Each panorama corresponds to a single camera position. After moving freely in the 3D scene, pressing V aligns the viewpoint with the nearest estimated panorama station within the current area. Returning to the 3D scene retains that station position. Press B to restore the position before alignment while retaining the latest viewing direction. Dots on the map indicate panorama stations, and the buttons at the bottom display their station numbers.
+- Click the ? button to view the controls. The 3D mode supports continuous movement, while the panorama mode uses fixed viewpoints.
 
 ## GitHub Pages
 
-包内含实验室实景，公开前请检查画面中的屏幕、标牌和人员信息，确认有权发布。只上传本包内的文件，不要上传整个工作目录。
+This package contains photographs of the actual laboratory. Before publishing, review the images for information displayed on screens, signage and identifiable individuals, and confirm that the necessary publication permissions have been obtained.
 
-1. 在目标 GitHub 仓库的 main 分支根目录放入解压后的文件，保持 index.html 与 assets、models、rendering.js、lab.js、cell.js、interior.js、walk.js、three.min.js 同级。保留 THREE-LICENSE.txt、models 下的许可证、NOTICE、NOTICE.md 和 source 源文件。不要只上传 ZIP 文件。
-2. 打开仓库 Settings → Pages，在 Build and deployment 下选择 Deploy from a branch，选择 main 和 /(root)，保存。
-3. 等待部署完成，从 Pages 页面复制站点链接。用未登录的浏览器验证访问。
-4. 如仓库已有网站，请使用独立仓库，避免覆盖已有首页。
+Upload only the files included in this package rather than the entire working directory.
 
-[GitHub Pages 发布说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+1. Place the extracted files in the root directory of the `main` branch of the target GitHub repository. Ensure that `index.html`, `assets`, `models`, `rendering.js`, `lab.js`, `cell.js`, `interior.js`, `walk.js` and `three.min.js` are at the same directory level. Retain `THREE-LICENSE.txt`, the licence files under `models`, `NOTICE`, `NOTICE.md` and the source files under `source`. Do not upload only the ZIP archive.
+2. Open **Settings → Pages** in the repository. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/(root)`, and save the settings.
+3. Once deployment is complete, copy the website URL from the Pages settings. Verify access using a browser that is not signed in to GitHub.
+4. If the repository already hosts a website, use a separate repository to avoid overwriting the existing homepage.
 
-## 内容与维护
+[GitHub Pages Publishing Guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-三维场景依据 LISMS Level 8 平面图和全景照片估算。空间、机械臂、输送线、机床与车间模型经过简化，动画和图表仅作展示。不能用于尺寸测量、设备控制或实际作业指导。
+## Content and Maintenance
 
-- index.html 包含页面样式和界面，lab.js 定义建筑和场景，cell.js 定义机械臂、制造单元围栏、SICK 立柱及单语切换区域牌，interior.js 包含蛇形输送线、设备家具、共享隔墙与材质配置，walk.js 控制漫游、地图、设备介绍与语言。
-- assets/view0.js 到 view11.js 按顺序封装 0061、0030、0072、0059、0058、0066、0068、0062、0027、0026、0071、0067 共十二张 3840 × 1920 的等距柱状全景。thumb 为缩略图。walk.js 开头的 stations 保存区域、估算机位、朝北的纹理横坐标、初始朝向和照片编号。机位与角度按实景地标近似配准。照片无法提供任意位置的视差。
-- Three.js r160 本地运行。全部资源使用相对路径。
+The 3D scene is approximately reconstructed from the LISMS Level 8 floor plan and panoramic photographs. The laboratory layout, robotic arms, conveyor system, machine tools and workshop models have been simplified. Animations and charts are provided for demonstration purposes only.
 
-## 制造单元校核记录
+The virtual environment is not intended for dimensional measurement, equipment control or operational guidance.
 
-| 对象 | 参考照片 | 采用的布局 |
-|---|---|---|
-| 前侧 ABB IRB 1300-11 | 0061、0067、0069 及 ABB 介绍卡 | 独立底座，朝向工件托盘 |
-| 靠窗 ABB | 0066、0068 | 靠近斜撑，手臂向上。照片未确认具体型号 |
-| KUKA KR 10 | 0061、0066、0067、0069 及 KR 10 介绍卡 | 橙色机械臂配 KL 100 滑轨，位于输送线与机床一侧 |
-| Franka Research 3 | 0062、0067、0068 及 Cobot 介绍卡 | 位于蓝绿色装配台上，面向操作位置 |
-| 制造单元边界 | 0059、0061、0062、0026、0067 | 正面透明围板和蓝色下挡板，机床侧为透明围板，另两侧参照建筑墙面与窗边。开口、立柱和 SICK 外观按可见部分估算 |
+- `index.html` contains the page styling and user interface. `lab.js` defines the building and scene. `cell.js` defines the robotic arms, manufacturing cell enclosure, SICK posts and area signage that displays the selected language. `interior.js` contains the serpentine conveyor system, equipment, furniture, shared partition walls and material configurations. `walk.js` controls navigation, the map, equipment information and language switching.
+- `assets/view0.js` to `assets/view11.js` contain twelve 3840 × 1920 equirectangular panoramas in the following order: 0061, 0030, 0072, 0059, 0058, 0066, 0068, 0062, 0027, 0026, 0071 and 0067. The `thumb` resources contain thumbnails. The `stations` configuration at the beginning of `walk.js` stores the associated areas, estimated camera positions, horizontal texture coordinates corresponding to north, initial viewing directions and photograph IDs. Camera positions and orientations are approximately registered using visible landmarks. The photographs cannot provide positional parallax from arbitrary viewpoints.
+- Three.js r160 runs locally. All resources use relative paths.
 
-按 M 前往机位 04 查看制造单元入口，08 查看协作工位，12 转向 AI 区查看侧面开口。按 V 与照片对照。区域牌编号和机位编号各自独立。三张设备卡来自原工程热点素材。机位、围栏与设备均未实地测量，SICK 立柱仅作静态展示，模型不代表现场安全配置。
+## Manufacturing Cell Verification
 
-## 第四版逐机位调整
+| Component | Reference Photographs | Implemented Layout |
+| --- | --- | --- |
+| Front ABB IRB 1300-11 | 0061, 0067, 0069 and ABB equipment information card | Mounted on a standalone pedestal and oriented towards the workpiece pallet |
+| Window-side ABB robot | 0066, 0068 | Positioned near the diagonal brace with its arm extending upwards. The exact model has not been confirmed from the photographs |
+| KUKA KR 10 | 0061, 0066, 0067, 0069 and KR 10 equipment information card | Orange robotic arm mounted on a KL 100 linear rail beside the conveyor system and machine tool |
+| Franka Research 3 | 0062, 0067, 0068 and collaborative robot information card | Mounted on the blue-green assembly workstation and oriented towards the operator position |
+| Manufacturing cell boundary | 0059, 0061, 0062, 0026, 0067 | Transparent front panels with blue lower panels. Transparent panels are also used on the machine tool side. The remaining two sides follow the building walls and window-side layout. Openings, posts and SICK components are approximated from visible features |
 
-| 机位 | 实景编号 | 校核与调整 |
-|---|---|---|
-| 01 | 0061 | 输送线前端回转、ABB 侧反向弯道、上部支架 |
-| 02 | 0030 | 投影墙下的分体工位、台式机械臂、线缆 |
-| 03 | 0072 | 木质长工作台、台钳、抽屉、收纳架以及观察窗 |
-| 04 | 0059 | 入口机柜、门框与工具周转架 |
-| 05 | 0058 | 三屏工位、技术员室、玻璃门及两侧家具 |
-| 06 | 0066 | 输送线靠窗回转段和中部支撑 |
-| 07 | 0068 | 蛇形内弯和机床朝向的观察角度 |
-| 08 | 0062 | 协作装配台侧面仪器、线束与工具 |
-| 09 | 0027 | 移动机械臂车、挂钟、打印机和成组工位 |
-| 10 | 0026 | 机床侧板、控制面板及侧面观察角度 |
-| 11 | 0071 | 墙面屏幕、推车和窗侧视线 |
-| 12 | 0067 | 由滑轨一侧观察输送线及装配台 |
+Press M to navigate to Station 04 for the manufacturing cell entrance, Station 08 for the collaborative workstation, and Station 12 to look towards the AI area and inspect the side opening. Press V to compare the 3D scene with the corresponding photographs.
 
-技术员室从入口左侧玻璃门进入，也可在 M 菜单最下方直接前往。室内家具依据门外照片估算。该房间没有独立全景，在室内按 V 会对齐到门外的机位 05，按 B 恢复原站位。DM Light 与车间共用一面带透明观察窗的隔墙。输送线曲线另参考 0069，托盘按路径弧长连续循环。
+Area signage numbers and panorama station numbers are independent. The three equipment information cards were obtained from the hotspot assets of the original project.
 
-## 免费材质来源
+The camera positions, enclosure and equipment have not been physically measured. The SICK posts are provided for static visual representation only. The model does not represent the actual laboratory safety configuration.
 
-assets/materials.js 内嵌以下 ambientCG 资源的 1K JPG 色彩图和法线图，供本地及网页离线加载。许可为 [CC0 1.0](https://docs.ambientcg.com/license/)，适用于以下下载的材质，不改变实验室照片和设备卡原有权利。
+## Version 4: Station-by-Station Adjustments
 
-- [Terrazzo001](https://ambientcg.com/a/Terrazzo001) 地坪
-- [Plaster001](https://ambientcg.com/a/Plaster001) 墙面和天花板
-- [Metal032](https://ambientcg.com/a/Metal032) 钢制支架及设备
-- [Wood049](https://ambientcg.com/a/Wood049) 木质工作台
-- [Fabric030](https://ambientcg.com/a/Fabric030) 椅面与织物罩
+| Station | Photograph ID | Verification and Adjustments |
+| --- | --- | --- |
+| 01 | 0061 | Front conveyor return curve, reverse curve on the ABB side and upper support structure |
+| 02 | 0030 | Separate workstations below the projection screen, desktop robotic arm and cabling |
+| 03 | 0072 | Long wooden workbench, bench vice, drawers, storage racks and observation window |
+| 04 | 0059 | Entrance cabinet, door frame and mobile tool storage rack |
+| 05 | 0058 | Triple-monitor workstation, technician's office, glass door and furniture on both sides |
+| 06 | 0066 | Window-side conveyor return curve and central support structure |
+| 07 | 0068 | Inner serpentine curve and viewing angle towards the machine tool |
+| 08 | 0062 | Instruments beside the collaborative assembly workstation, cable assemblies and tools |
+| 09 | 0027 | Mobile robotic arm trolley, wall clock, printer and grouped workstations |
+| 10 | 0026 | Machine tool side panel, control panel and side viewing angle |
+| 11 | 0071 | Wall-mounted display, trolley and window-side sightlines |
+| 12 | 0067 | View of the conveyor system and assembly workstation from the linear rail side |
 
+The technician's office is accessible through the glass door on the left side of the entrance. It can also be accessed directly from the bottom of the M menu.
 
+The interior furniture is approximately reconstructed from photographs taken outside the office. As this room does not have a dedicated panorama, pressing V inside the room aligns the viewpoint with Station 05 outside the door. Press B to restore the previous position.
 
-## 第五版更新
+The DM Light area and workshop share a partition wall with a transparent observation window.
 
-- 采用 KUKA KR 10 R1100-2、ABB IRB 1300-11/0.9 和 Franka Research 3 的三维网格。型号依据现场确认和工程设备卡。不同姿态、基座、手爪与布线按实景估算。详见 [模型来源与转换](models/NOTICE.md)。靠窗的另一台 ABB、其他小型机械臂、KL 100、SICK、EMCO Concept TURN 155 与打印设备仍为示意建模。
-- 机位 09、11、03 分别对照 0027、0071、0072。取消分析区额外隔墙，保留车间本身的观察窗、挂钟和屏幕。机位 09 与机位 11 之间可自由行走。
-- rendering.js 加载本地网格并处理环境反射、顶灯和静态阴影。输送线移动托盘不参与静态投影。场景无需联网下载模型。
-- L 开关自由环视，V 切换实景。浏览器允许时直接锁定鼠标。若无法锁定，向画面边缘移动会持续转向，移回中间停止自动转动。按 Esc 或 L 释放。备用模式仅能控制网页内的光标。
+The conveyor curves also reference Photograph 0069. Pallets circulate continuously along the conveyor based on the arc length of the path.
 
+## Free Material Sources
 
+`assets/materials.js` contains embedded 1K JPG colour maps and normal maps from the following ambientCG resources, enabling offline loading in both local and web environments.
 
-## 第六版逐机位复核
+These downloaded materials are licensed under [CC0 1.0](https://docs.ambientcg.com/license/). This licence does not alter the existing rights associated with the laboratory photographs or equipment information cards.
 
-用全景图的向下视线估算输送带台面上的投影，结合多个机位共享的转弯、底座和设备轮廓估计位置。尺寸与姿态用于视觉展示，缺少实测坐标。机械臂姿态全场景共享。输送带上的托盘连续移动，因此不会总在照片中的位置。
+- [Terrazzo001](https://ambientcg.com/a/Terrazzo001) — Flooring
+- [Plaster001](https://ambientcg.com/a/Plaster001) — Walls and ceilings
+- [Metal032](https://ambientcg.com/a/Metal032) — Steel support structures and equipment
+- [Wood049](https://ambientcg.com/a/Wood049) — Wooden workbenches
+- [Fabric030](https://ambientcg.com/a/Fabric030) — Chair upholstery and fabric covers
 
-07 位于闭合回环内部。按 M 选 07，按 V 对比照片。使用移动键或摇杆离开该观察点时会切回 01 旁的通道。其余 11 个点可步行访问。
+## Version 5 Updates
 
-| 机位 | 复核与更新 |
-|---|---|
-| 01 | 前端回转半径、前排 ABB 基座和工具朝向、输送线下框架 |
-| 02 | 投影屏下缘、双桌间隔、显示器与台式机械臂线束 |
-| 03 | 工具台观察方向、收纳盘、悬挂工具和线缆 |
-| 04 | 入口站位、前立柱及侧边设备架 |
-| 05 | 三屏工位、屏幕显示和相机位置 |
-| 06 | 靠窗 ABB、前排 ABB 背面、输送线弯道及货架 |
-| 07 | 回环内部站位、车床与机械臂遮挡顺序、滑轨朝向 |
-| 08 | Franka 安装位置和实际网格姿态、装配台支架、配线及圆凳 |
-| 09 | 观察窗、屏幕高度、前景打印设备位置 |
-| 10 | 从分析区查看车床侧面及相邻设备 |
-| 11 | 屏幕相对挂钟和观察窗的位置、顶灯反射 |
-| 12 | 轨道旁机位、KUKA 底座高度与肘部姿态、前臂和直段相对位置 |
+- Introduced 3D meshes for the KUKA KR 10 R1100-2, ABB IRB 1300-11/0.9 and Franka Research 3. Equipment models were identified through on-site confirmation and equipment information cards from the original project. Robot configurations, mounting bases, grippers and cabling are approximated from the photographs. See [Model Sources and Conversion](models/NOTICE.md) for further details. The other window-side ABB robot, smaller robotic arms, KL 100, SICK components, EMCO Concept TURN 155 and printing equipment remain simplified representations.
+- Stations 09, 11 and 03 were reviewed against Photographs 0027, 0071 and 0072, respectively. The additional partition wall in the Analytics Area was removed, while the original workshop observation window, wall clock and display were retained. Free movement between Stations 09 and 11 is supported.
+- `rendering.js` loads local meshes and handles environmental reflections, ceiling lighting and static shadows. Moving conveyor pallets are excluded from static shadow calculations. The scene does not require an internet connection to download models.
+- Press L to toggle free-look mode and V to switch to the real-world panorama. Pointer lock is enabled directly when permitted by the browser. If pointer lock is unavailable, moving the cursor towards the edge of the viewport enables continuous rotation. Returning the cursor towards the centre stops automatic rotation. Press Esc or L to release the cursor. The fallback mode can only control the cursor within the webpage.
 
+## Version 6: Station-by-Station Verification
 
+Downward viewing angles in the panoramas were used to estimate projected positions on the conveyor surface. Shared curves, mounting bases and equipment outlines visible from multiple stations were used to estimate spatial positions.
 
-## 第七版 KUKA 交叉校核
+Dimensions and equipment configurations are intended for visual representation and are not based on physically measured coordinates. Each robotic arm uses a consistent configuration throughout the scene. Conveyor pallets move continuously and therefore do not always match their positions in the photographs.
 
-用 0061、0066、0068、0062、0067 五张照片共同拟合一套静态 KR 10 R1100-2 姿态。修正滑台、机械臂朝向、肘部和腕部相对高度，重建夹爪、线缆和输送带下方的支架。前排 ABB 和装配台局部也同步对照。按 M 选择机位，按 V 往返查看。
+Station 07 is located inside the closed conveyor loop. Press M to select Station 07 and V to compare the view with the photograph. Using the movement keys or joystick to leave this observation point returns the visitor to the walkway beside Station 01. The remaining eleven stations are accessible on foot.
 
-| 机位 | 核对重点 | 第六版角度偏差 | 第七版角度偏差 |
-|---|---|---:|---:|
-| 01 | 输送线直段与前臂 | 3.31° | 0.83° |
-| 06 | 上臂倾角与腕部伸出 | 2.77° | 1.23° |
-| 07 | 肩、肘、腕与夹爪 | 5.16° | 1.55° |
-| 08 | 装配台后方轮廓 | 3.33° | 1.12° |
-| 12 | 肘部对前臂的遮挡 | 5.03° | 1.28° |
+| Station | Verification and Updates |
+| --- | --- |
+| 01 | Front conveyor return radius, front ABB mounting base, tool orientation and lower conveyor framework |
+| 02 | Lower edge of the projection screen, spacing between the two desks, monitors and desktop robotic arm cabling |
+| 03 | Workbench viewing direction, storage trays, hanging tools and cables |
+| 04 | Entrance viewpoint, front posts and side equipment rack |
+| 05 | Triple-monitor workstation, screen content and camera position |
+| 06 | Window-side ABB robot, rear view of the front ABB robot, conveyor curves and storage racks |
+| 07 | Viewpoint inside the conveyor loop, occlusion order between the lathe and robotic arm, and linear rail orientation |
+| 08 | Franka mounting position and 3D mesh configuration, assembly workstation frame, wiring and round stool |
+| 09 | Observation window, display height and foreground printing equipment position |
+| 10 | Side view of the lathe and adjacent equipment from the Analytics Area |
+| 11 | Display position relative to the wall clock and observation window, and ceiling light reflections |
+| 12 | Viewpoint beside the linear rail, KUKA mounting base height and elbow configuration, and relative position between the forearm and straight conveyor section |
 
-评价方法为在等距柱状全景上人工估读肩、肘、腕三个中心，机位 12 仅用肘、腕。计算各投影点的水平和俯仰角差的欧氏距离，再取均值。14 个点共同参与拟合与复核，结果是拟合残差，受遮挡和读点精度影响。不能据此推断实际安装误差。动画托盘位置随时间变化。
+## Version 7: KUKA Cross-Station Verification
 
+Photographs 0061, 0066, 0068, 0062 and 0067 were jointly used to fit a single static configuration of the KUKA KR 10 R1100-2.
 
+Adjustments were made to the sliding carriage, robotic arm orientation and relative heights of the elbow and wrist. The gripper, cabling and support structures beneath the conveyor were reconstructed. Selected components of the front ABB robot and assembly workstation were also reviewed against the photographs.
 
-## 第八版 ABB 与 Franka 多机位复核
+Press M to select a station and V to switch between the 3D scene and the corresponding panorama.
 
-在上一版的全景坐标系中，人工标注底座、肩、肘、腕部与末端等可识别位置。先用多机位共同拟合，再将相同姿态的三维模型逐机位与实景并排复查。误差为各参考点在全景图上水平角差和俯仰角差的欧氏距离均值，单位为度。
+| Station | Verification Focus | Version 6 Angular Deviation | Version 7 Angular Deviation |
+| --- | --- | ---: | ---: |
+| 01 | Straight conveyor section and forearm | 3.31° | 0.83° |
+| 06 | Upper arm inclination and wrist extension | 2.77° | 1.23° |
+| 07 | Shoulder, elbow, wrist and gripper | 5.16° | 1.55° |
+| 08 | Robot outline behind the assembly workstation | 3.33° | 1.12° |
+| 12 | Occlusion of the forearm by the elbow | 5.03° | 1.28° |
 
-| 对象 | 参考机位 | 点数 | 调整前 | 调整后 |
-|---|---|---:|---:|---:|
-| 前排 ABB IRB 1300 | 01、06、07、12 | 12 | 5.10 | 1.14 |
-| 靠窗 ABB | 01、06、07、08 | 10 | 9.52 | 0.99 |
-| Franka Research 3 | 01、06、07、08、12 | 20 | 6.13 | 1.74 |
+The evaluation method involved manually estimating the centres of the shoulder, elbow and wrist in the equirectangular panoramas. Only the elbow and wrist were used for Station 12.
 
-这些是参与拟合的参考点残差，受遮挡、读点及机位估算影响。它们不代表独立测量精度。靠窗 ABB 的型号仍未确认，按实景近似构造臂段和关节。三台设备在所有机位共用各自的一套安装位置与姿态。
+For each projected reference point, the Euclidean distance between the horizontal and vertical angular differences was calculated. The mean distance was then obtained.
 
-从 01 向右可经过独立的黄色 SICK 柱走到 08。已移除两柱之间的横框、蓝板和相应碰撞。白色柜体位于制造单元入口左侧围栏的外侧。Storage 双扇门位于西侧长墙，朝通道开启的方向与平面图一致，当前场景中门保持关闭。04 向左可查看柜体、储藏间与技术员室侧窗。
+A total of 14 reference points were used for both fitting and verification. The reported values are fitting residuals and are affected by occlusion and manual reference point identification. They cannot be used to infer actual installation errors.
 
+Animated pallet positions vary over time.
+
+## Version 8: Multi-Station Verification of ABB and Franka Robots
+
+Identifiable reference points, including mounting bases, shoulders, elbows, wrists and end effectors, were manually annotated using the panoramic coordinate system established in the previous version.
+
+The robot configurations were jointly fitted using multiple stations. The same 3D model configuration was then reviewed against the corresponding real-world panorama at each station.
+
+The reported error is the mean Euclidean distance between the horizontal and vertical angular differences of the reference points in the panoramas, expressed in degrees.
+
+| Equipment | Reference Stations | Reference Points | Before Adjustment | After Adjustment |
+| --- | --- | ---: | ---: | ---: |
+| Front ABB IRB 1300 | 01, 06, 07, 12 | 12 | 5.10 | 1.14 |
+| Window-side ABB robot | 01, 06, 07, 08 | 10 | 9.52 | 0.99 |
+| Franka Research 3 | 01, 06, 07, 08, 12 | 20 | 6.13 | 1.74 |
+
+These values are residuals of the reference points used during fitting. They are affected by occlusion, manual reference point identification and estimated camera positions. They do not represent independent measurement accuracy.
+
+The exact model of the window-side ABB robot remains unconfirmed. Its arm segments and joints are approximately reconstructed from the real-world photographs.
+
+Each of the three robots maintains a consistent mounting position and configuration across all panorama stations.
+
+From Station 01, visitors can move to the right, pass the standalone yellow SICK posts and continue towards Station 08. The horizontal frame, blue panels and corresponding collision geometry between the two posts have been removed.
+
+The white cabinet is positioned outside the enclosure on the left side of the manufacturing cell entrance.
+
+The double doors of the storage room are located along the long western wall. Their opening direction towards the walkway follows the floor plan. The doors remain closed in the current scene.
+
+From Station 04, visitors can look to the left to inspect the cabinet, storage room and side window of the technician's office.
