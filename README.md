@@ -1,5 +1,7 @@
 # LISMS Virtual Lab
 
+https://tangji-nz.github.io/LISMS-Virtual-Lab/
+
 ## Local Experience
 
 Extract the ZIP archive into a local folder while preserving its directory structure. Open `index.html` using a WebGL-compatible browser such as Chrome or Edge. No package installation or local server is required.
