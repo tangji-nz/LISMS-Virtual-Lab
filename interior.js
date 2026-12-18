@@ -31,15 +31,15 @@ function surface(name,repeats,color,strength,metalness=0,roughness=.77){
  return mat
 }
 function buildSurfaces(){
- const ground=new T.Mesh(new T.PlaneGeometry(20,18),surface('Terrazzo001',[19,17],0xffffff,.16,0,.54))
- ground.material.color.multiplyScalar(.97);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.z=1;scene.add(ground)
- const metal=surface('Metal032',[.92,.92],0xffffff,.19,.2,.4)
+ const ground=new T.Mesh(new T.PlaneGeometry(20,18),surface('Terrazzo001',[22,20],0xf4f2ef,.023,.03,.34))
+ ground.material.color.multiplyScalar(1.06);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.z=1;scene.add(ground)
+ const metal=surface('Metal032',[.92,.92],0xffffff,.074,.54,.22)
  metal.color.multiplyScalar(1.55)
- const plaster=surface('Plaster001',[.54,.54],0xffffff,.24)
+ const plaster=surface('Plaster001',[.54,.54],0xfffcf8,.12)
  plaster.color.multiplyScalar(1.18)
- const timber=surface('Wood049',[.79,.82],0xffffff,.41,0,.52)
+ const timber=surface('Wood049',[.79,.82],0xffffff,.25,0,.39)
  timber.color.multiplyScalar(1.7)
- return {plaster,timber,metal,cloth:surface('Fabric030',[1.7,1.7],0xb7c2cf,.64),ceiling:surface('Plaster001',[.95,.95],0xfaf8f3,.32)}
+ return {plaster,timber,metal,cloth:surface('Fabric030',[1.7,1.7],0xb7c2cf,.64),ceiling:surface('Plaster001',[.95,.95],0xfffdfb,.13)}
 }
 
 // One closed centreline for the slats, edge rails, collision and workpiece carrier.
@@ -65,8 +65,8 @@ function buildBelt(){
   for(let j=0;j<6;j++)shade.push(col.r,col.g,col.b)
  }
  for(let i=0;i<n;i++){
-  let l=i/n,r=(i+1)/n,a=(i+.048)/n,b=(i+.952)/n
-  quad(edge(l,-.197,.868),edge(l,.197,.868),edge(r,.197,.868),edge(r,-.197,.868),0x96958e)
+  let l=i/n,r=(i+1)/n,a=(i+.035)/n,b=(i+.965)/n
+  quad(edge(l,-.197,.868),edge(l,.197,.868),edge(r,.197,.868),edge(r,-.197,.868),0xb6b0a5)
   quad(edge(a,-.194,.883),edge(a,.194,.883),edge(b,.194,.883),edge(b,-.194,.883),i%3?0xfff9eb:0xf4efe5)
   for(let side of [-1,1]){
    let u=side*.198
@@ -85,7 +85,7 @@ function buildBelt(){
  geo.setAttribute('position',new T.Float32BufferAttribute(strip,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(shade,3))
  geo.computeVertexNormals()
- scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.54})))
+ scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.31})))
  return function(t){
   let u=(t/39000)%1,d=path.getTangentAt(u)
   pallet.position.copy(path.getPointAt(u));pallet.rotation.y=Math.atan2(d.x,d.z)
@@ -93,8 +93,8 @@ function buildBelt(){
 }
 
 function pane(x,y,z,w,h,d){
- const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshPhongMaterial({color:0x9dccda,opacity:.135,transparent:true,depthWrite:false,shininess:85}))
- m.position.set(x,y,z);scene.add(m)
+ const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:0xbcb49d,opacity:.45,transparent:true,depthWrite:false,roughness:.075,metalness:.87,envMapIntensity:1.55}))
+ m.position.set(x,y,z);m.userData.observation=Math.min(w,d)<.06;scene.add(m)
 }
 function officeChair(x,z,yaw=0){
  const loc=(a,b)=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),z+b*Math.cos(yaw)-a*Math.sin(yaw)]
@@ -179,51 +179,22 @@ function buildRooms(){
  for(let x of [3.68,6.36])box(x,1.79,6,.067,1.35,.18,ink)
  pane(5.02,1.79,6,2.61,1.27,.038);block(5.02,6,2.704,.15)
  box(5.02,1.275,5.95,2.603,.117,.016,blue)
- // DM Light, three displays, black enclosure and yellow drawer units.
- bench(-2.148,7.89,.984,3.64,false,.845)
- for(let j=0;j<3;j++){
-  const z=6.55+j*.763
-  pc(-2.019,z,.845,-Math.PI/2,j===0)
-  if(j===2)plane(-2.052,1.254,z,.697,.385,daylight,-Math.PI/2)
-  if(j===1)continue
-  box(-2.076,.397,z,.79,.776,.711,ink)
-  for(let n=0;n<4;n++){
-   box(-2.49,.127+n*.179,z,.043,.163,.67,yellow)
-   box(-2.519,.17+n*.179,z,.025,.02,.204,steel)
-  }
- }
- box(-2.06,1.334,9.198,.76,.983,.806,'cloth')
- tote(-2.219,.845,8.584,.536,.481,0xbd8951)
- for(let z of [6.29,6.51,6.73]){
-  rod([-2.53,.85,z],[-2.53,1.143,z],.024,ink)
-  box(-2.53,1.147,z,.078,.09,.077,teal)
- }
+ bench(-2.24,7.89,1.16,3.64,false,.845)
  // Opposite side of the same wall, workshop bench and vice.
  bench(-.858,8.05,1.17,3.68,true,.902)
  for(let i=0;i<3;i++){
   let z=6.86+i*1.157
-  box(-.86,.412,z,1.01,.82,1.089,ink)
-  for(let j=0;j<5;j++){box(-.335,.112+j*.154,z,.043,.142,1.02,i===1?steel:yellow);box(-.307,.152+j*.154,z,.019,.015,.64,ink)}
-  for(let j=0;j<4;j++)box(-1.22,1.04,z-.35+.216*j,.24,.277,.163,[steel,ink,yellow,blue][j])
+  box(-.86,.448,z,1.01,.746,1.089,ink)
  }
- box(-.55,.966,8.08,.42,.102,.598,blue)
- for(let z of [7.91,8.26]){box(-.537,1.089,z,.315,.204,.114,blue);box(-.535,1.194,z,.314,.03,.125,steel)}
- rod([-.534,1.043,7.65],[-.534,1.043,8.41],.04,steel)
- rod([-.534,.871,7.672],[-.534,1.244,7.672],.019,steel)
- pc(-.87,8.96,.902,Math.PI/2)
+ box(-.55,.966,7.63,.42,.102,.598,blue)
+ for(let z of [7.46,7.81]){box(-.537,1.089,z,.315,.204,.114,blue);box(-.535,1.194,z,.314,.03,.125,steel)}
+ rod([-.534,1.043,7.2],[-.534,1.043,7.96],.04,steel)
+ rod([-.534,.871,7.222],[-.534,1.244,7.222],.019,steel)
  for(let z of [6.37,9.72])for(let h of [1.32,1.76,2.17]){
   box(-1.297,h,z,.423,.04,.542,ink)
   tote(-1.27,h+.024,z,.287,.415,blue)
  }
- // Collaborative mobile cart seen beneath the display at 0027.
- bench(3.087,4.854,.816,.698,false,.715)
- box(3.087,.343,4.854,.69,.521,.59,white);box(3.087,.375,4.538,.577,.354,.043,ink);box(3.087,.404,4.508,.421,.157,.026,steel)
- for(let i of [-1,1])for(let j of [-1,1])rod([3.087+i*.327,.063,4.854+j*.262],[3.087+i*.268,.063,4.854+j*.262],.062,ink)
- rod([3.087,.72,4.854],[3.087,.93,4.854],.075,steel)
- rod([3.087,.932,4.854],[3.239,1.271,4.854],.054,steel)
- rod([3.239,1.271,4.854],[2.817,1.185,4.854],.05,steel)
- rod([2.817,1.185,4.854],[2.817,.979,4.854],.036,ink)
- for(let [x,y] of [[3.087,.93],[3.237,1.27],[2.817,1.18]])rod([x,y,4.784],[x,y,4.924],.077,0x8eaabd)
+
 }
 
 function buildAnalytics(){
@@ -262,24 +233,10 @@ function buildAnalytics(){
   officeChair(8.281,z,-Math.PI/2)
  }
  box(9.238,.801,-2.394,.87,.04,.084,steel)
- rod([9.13,.817,-2.42],[9.13,1.056,-2.42],.078,steel)
- rod([9.13,1.056,-2.42],[9.13,1.246,-2.23],.053,steel)
- rod([9.13,1.246,-2.23],[8.877,1.14,-2.433],.042,steel)
- for(let [h,z] of [[1.056,-2.42],[1.246,-2.23]])rod([9.051,h,z],[9.209,h,z],.067,0x99c6d8)
  // Wall clock and black-framed printer enclosure.
  rod([5.141,2.793,5.907],[5.141,2.793,5.82],.183,ink)
  rod([5.141,2.793,5.82],[5.141,2.793,5.809],.156,white)
- rod([5.141,2.793,5.8],[5.08,2.845,5.8],.009,ink)
- rod([5.141,2.793,5.8],[5.241,2.835,5.8],.008,ink)
- box(2.219,.395,2.232,.863,.79,.813,yellow);block(2.219,2.232,.863,.813)
- for(let y of [.81,1.546])box(2.219,y,2.232,.779,.056,.737,ink)
- for(let x of [1.86,2.575])for(let z of [1.891,2.573])box(x,1.194,z,.058,.725,.058,ink)
- pane(2.219,1.187,2.232,.732,.673,.708)
- box(2.219,1.191,2.576,.751,.681,.028,ink)
- box(1.854,1.192,2.232,.019,.671,.688,0x343940)
- box(2.217,.967,2.204,.576,.046,.57,steel)
- box(2.21,1.386,2.173,.692,.031,.048,steel);box(2.065,1.322,2.173,.141,.129,.158,ink)
- rod([2.245,.84,2.224],[2.245,1.032,2.224],.095,teal)
+
 }
 
 // Small items grouped by workstation. Tubes follow open cables and coiled leads.
@@ -315,7 +272,7 @@ function addWorktopDetails(){
  block(-9.788,7.468,.34,2.238)
  for(let z of [6.537,8.38])box(-9.896,1.67,z,.065,1.49,.066,ink)
  // Bench-top test leads and storage, projector wall.
- lead([[9.11,.822,-2.44],[8.86,.81,-2.78],[8.82,.837,-2.23],[9.23,.854,-2.07],[9.31,1.22,-2.29],[9.13,1.26,-2.24]],.013)
+ lead([[9.11,.822,-2.44],[8.86,.81,-2.78],[8.82,.837,-2.23],[9.23,.854,-2.07],[9.21,1.217,-2.43],[9.13,1.21,-2.42]],.013)
  tools(8.819,.781,-3.049);spool(9.114,.781,-1.262,.075,ink)
  for(let j=0;j<4;j++)box(9.161,.79,-.948+j*.145,.085,.014,.096,ink)
  for(let j=0;j<3;j++){
@@ -323,14 +280,6 @@ function addWorktopDetails(){
  }
  box(9.273,.798,-.687,.468,.038,1.174,0xccccca)
  for(let j=0;j<4;j++)box(9.24,.831,-1.106+.161*j,.114,.04,.113,ink)
- // Monitoring station.
- for(let i=0;i<3;i++){
-  let z=6.5+.761*i
-  lead([[-2.26,.87,z-.199],[-2.1,.88,z-.183],[-1.729,.872,z-.264],[-1.79,1.237,z],[-2.015,1.209,z]])
- }
- box(-2.117,1.076,8.563,.43,.38,.476,0xb28656)
- box(-2.117,1.28,8.563,.449,.042,.495,0xcfaa81)
- box(-2.338,1.135,8.563,.012,.086,.212,white)
  // A small electronics tray, drill rack and tool boards.
  for(let j=0;j<3;j++){
   box(-.628,.939,8.85+j*.326,.442,.06,.303,j===0?0xb08766:blue)
@@ -345,7 +294,7 @@ function addWorktopDetails(){
   lead([[-.262,.931,z],[-.178,.728,z],[-.229,.47,z+.09],[-.274,.856,z+.143]],.007,j%2?ink:orange)
  }
  // Workshop tools beside the vise.
- tools(-.809,.906,8.444);tools(-.592,.906,7.286)
+ tools(-.809,.906,8.444)
  for(let j=0;j<4;j++)spool(-.71,.91,6.552+.172*j,.073,[yellow,blue,teal,orange][j])
  for(let j=0;j<6;j++){
    const z=6.226+j*.083
@@ -355,10 +304,6 @@ function addWorktopDetails(){
  box(-1.095,1.603,6.433,.093,.066,.542,ink)
  for(let z of [6.38,9.723])for(let j=0;j<2;j++)box(-1.461,1.628,z-.179+j*.361,.076,1.52,.055,steel)
 
- for(let i=0;i<4;i++){
-  const z=6.628+i*.192
-  box(-2.417,.877,z,.138,.04,.123,[blue,teal,ink,steel][i])
- }
  // Controls, display cables, supply bins, shelves and the corridor trolley.
  for(let i=0;i<3;i++){
   let x=-2.427+i*.374
@@ -378,23 +323,32 @@ function addWorktopDetails(){
   block(-.479,z,.55,.679)
  }
  for(let x of [1.096,3.13]){
-  rod([x,.14,5.352],[x,1,5.352],.024,steel)
-  rod([x,.14,5.664],[x,1,5.664],.024,steel)
+  
+  
   for(let z of [5.352,5.664])rod([x-.021,.077,z],[x+.021,.077,z],.073,ink)
  }
  box(2.11,.196,5.49,2.157,.043,.385,steel)
- rod([1.096,1.035,5.661],[3.13,1.035,5.661],.027,steel)
+ 
  // Teal station side frame and overhead camera mount.
  box(-.739,1.18,-2.504,.105,2.351,.097,teal)
- box(-.778,1.673,-2.521,.393,.344,.137,white)
- box(-.778,1.675,-2.432,.294,.251,.044,steel)
  for(let j=0;j<5;j++){
   let x=-.924+j*.058
-  lead([[x,1.54,-2.475],[x+.025,1.343,-2.424],[x-.025,.99,-2.361],[x-.29,.948,-2.49]],.009,[ink,teal,steel,yellow,ink][j])
+  lead([[-.903+j*.014,1.412,-2.684-j*.069],[x+.025,1.343,-2.574],[x-.025,.99,-2.361],[x-.29,.948,-2.49]],.009,[ink,teal,steel,yellow,ink][j])
  }
  for(let j=0;j<3;j++)lead(Array.from({length:25},(_,i)=>[-.522+.167*Math.cos(i*Math.PI/12),1.65+.202*Math.sin(i*Math.PI/12),-2.34+j*.02]),.009,0xcfc8ae)
  rod([-3.602,3.5,-3.628],[-3.602,2.577,-3.628],.018,steel)
  box(-3.6,2.559,-3.627,.197,.109,.11,ink)
  rod([-3.622,2.535,-3.623],[-3.622,2.435,-3.623],.042,ink)
 }
+
+
+
+
+
+
+
+
+
+
+
 

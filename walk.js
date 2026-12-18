@@ -2,9 +2,9 @@
 const stations=[
  [0,-4.518,-1.1,.7508,-.334,61],
  [1,7.38,-1.96,.49,-1.57,30],
- [2,1.75,8.56,.558,1.352,72],
+ [2,.818,8.523,.558,1.352,72],
  [3,-4.935,3.594,.727,-.025,59],
- [4,-4.475,7.02,.987,-1.57,58],
+ [4,-4.025,7.08,.987,-1.57,58],
  [0,-5.281,-6.047,.242,-2.8714,66],
  [0,-3.514,-3.456,.904,-.248,68],
  [0,-1.668,-1.26,.7801,.008,62],
@@ -19,8 +19,10 @@ spots.push(
  [-4.753,-4.233,'ABB IRB 1300-11/0.9','The pedestal-mounted ABB faces the workpiece carrier on the curved conveyor.','左侧 ABB 安装在独立立柱上，末端朝向输送线上的工件托盘。','abb'],
  [-4.335,-6.626,'ABB · Window station','The second ABB stands by the diagonal brace near the window. Its exact model is unconfirmed.','靠窗斜撑附近的另一台 ABB 机械臂，具体型号尚未核实。'],
  [-1.791,-3.512,'Franka Research 3','The white collaborative arm is mounted on the teal assembly bench.','这台白色协作机械臂安装在蓝绿色框架的装配工作台上。','franka'],
- [-1.79,-7.03,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and control panel are simplified here.','这台封闭式数控机床属于制造单元。模型简化了机罩和控制面板。'],[-3.65,-2.04,'Serpentine conveyor','The conveyor links the robot workstations. The model uses a serpentine path.','输送线连接机器人工作站。模型采用蛇形回转布局。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[1.75,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[3.13,-3.1,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
+ [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','The conveyor links the robot workstations. The model uses a serpentine path.','输送线连接机器人工作站。模型采用蛇形回转布局。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[3.13,-3.1,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
 const translatedTitles=['库卡 KR 10 R1100-2','ABB IRB 1300-11/0.9 机械臂','窗边 ABB 机械臂','弗兰卡研究型协作臂 FR3','数控车床','蛇形输送线','轻量化数字制造测试平台','三维打印','人工智能与数据分析']
+spots.push([.739,1.502,'3D Printer','The enclosed printer and its rolling cabinet stand beside the cell fence.','封闭式打印机和移动柜位于制造单元围栏旁。'])
+translatedTitles.push('三维打印机')
 function equipmentName(s){return cn?translatedTitles[spots.indexOf(s)]:s[2]}
 function syncLocale(){
  document.documentElement.lang=cn?'zh-CN':'en'
@@ -36,7 +38,8 @@ function syncLocale(){
 }
 let cn=false,yaw=0,pitch=-.09,zone=-1,photo=false,site=0,pending=-1,prior=null,hoverLook=false,drag=null,joy=[0,0],near,keys={},textures=[],loaded=[],dialog=$('panel'),world=$('world')
 const tr=(a,b)=>cn?b:a,pos=cam.position
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)}
+let renderScale=1,frameCost=0,samples=0
+function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)*renderScale);renderer.setSize(innerWidth,innerHeight)}
 onresize=resize;resize()
 let timer
 function toast(msg){clearTimeout(timer);$('notice').textContent=msg;$('notice').hidden=!msg;timer=setTimeout(()=>$('notice').hidden=true,2900)}
@@ -97,6 +100,8 @@ const cache=[]
 function loadPhoto(i,url){
  new T.TextureLoader().load(url,t=>{
   t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.offset.x=stations[i][3]-.75
+  
+  if(i===5)installExterior(t.image)
   textures[i]=t;cache.push(i)
   if(pending===i)enter(i)
   while(cache.length>3){
@@ -124,8 +129,11 @@ function toggle(){
  if(photo){photo=false;cam.layers.set(0);labels();toast('');return}
  pending=site;labels()
  if(textures[site])enter(site)
- else if(!loaded[site]){
-  const i=site,s=document.createElement('script')
+ else preload(site)
+}
+function preload(i){
+ if(!loaded[i]){
+  const s=document.createElement('script')
   s.src='assets/view'+i+'.js';s.onerror=()=>{s.remove();failPhoto(i)};s.onload=()=>s.remove()
   loaded[i]=true;document.body.appendChild(s)
  }
@@ -245,7 +253,17 @@ let prev=performance.now()
 // Station 07 was photographed inside the conveyor. Leave via the aisle anchor.
 function inLoop(){return Math.hypot(pos.x-stations[6][1],pos.z-stations[6][2])<.001}
 function frame(time){
- let dt=Math.min(.045,(time-prev)/1000);prev=time
+ let elapsed=time-prev,dt=Math.min(.045,elapsed/1000);prev=time
+ // Require sustained pressure before reducing resolution. Ignore tab switches and panorama loads.
+ if(!photo&&pending<0&&!document.hidden&&elapsed>0&&elapsed<90){
+  frameCost+=elapsed
+  if(++samples===90){
+   const avg=frameCost/samples
+   let next=avg>23?Math.max(.7,renderScale-.15):avg<15?Math.min(1,renderScale+.05):renderScale
+   if(next!==renderScale){renderScale=next;resize()}
+   samples=frameCost=0
+  }
+ }
  let k=(...codes)=>+codes.some(c=>keys[c])
  if(hoverLook&&!dialog.open)turn(535*dt*edgeX,375*dt*edgeY)
  yaw+=(k('KeyQ')-k('KeyE'))*dt*1.9
@@ -264,9 +282,23 @@ function frame(time){
   const score=d+3*(1-facing)-(s[5]?.76:0)
   if(!(zone===5||zone===2&&s[0]<0)&&d<(s[5]?3.25:2.3)&&score<best&&facing>.64&&!(pos.z<6&&s[1]>6&&s[0]>0)&&!(pos.z>2&&s[1]<0)){best=score;m=s}}
  if(near!==m){near=m;$('action').hidden=!near;if(near)$('action').textContent='ⓘ　'+equipmentName(near)}
- movePallet(time);cam.rotation.set(pitch,yaw,0,'YXZ');map();renderer.render(scene,cam);requestAnimationFrame(frame)
+ movePallet(time);cam.rotation.set(pitch,yaw,0,'YXZ');map();reflectPass.update(time);renderer.render(scene,cam);requestAnimationFrame(frame)
 }
-syncLocale();go(0);frame(performance.now())
+window.alignProbes?.(stations);syncLocale()
+ // Prime the glass and the materials visible at the workshop before the first displayed frame.
+ go(2);cam.rotation.set(pitch,yaw,0,'YXZ')
+ reflectPass.update(performance.now());renderer.render(scene,cam)
+ go(0);preload(5);frame(performance.now())
+
+
+
+
+
+
+
+
+
+
 
 
 

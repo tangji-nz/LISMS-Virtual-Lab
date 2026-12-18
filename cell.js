@@ -184,9 +184,9 @@ function buildCell(){
  box(fx-.737,1.017,-2.140,.36,.047,.08,teal)
  box(fx-.867,1.148,-2.140,.045,.44,.052,graphite)
  box(fx-.867,1.418,-2.140,.613,.39,.057,graphite,.24)
- box(fx-.29,1.015,-1.890,.47,.035,.154,graphite)
+ box(fx-.29,1.015,-2.236,.47,.035,.154,graphite)
  for(let i=0;i<3;i++)box(fx+.095+i*.131,1.011,-2.440,.035,.024,.24,i===1?graphite:steel)
- for(let i=0;i<6;i++)box(fx-.29,1.036,-1.950+.022*i,.43,.006,.011,steel)
+ for(let i=0;i<6;i++)box(fx-.29,1.036,-2.296+.022*i,.43,.006,.011,steel)
  for(let i of [1]){
   box(fx+i*.71,1.17,-3.470,.063,.59,.061,teal)
   box(fx+i*.71,1.465,-3.470,.103,.053,.103,ink)
@@ -195,7 +195,7 @@ function buildCell(){
  for(let j=0;j<3;j++)box(fx+.501,1.09,-3.075+j*.061,.011,.128,.03,ink)
  box(fx+.556,1.09,-2.909,.162,.156,.013,ink)
  for(let a of [-1,1])for(let b of [-1,1])rod([fx+.556+a*.042,1.09+b*.038,-2.905],[fx+.556+a*.042,1.09+b*.038,-2.886],.018,steel)
- rod([fx+.556,1.185,-3.013],[fx+.556,1.223,-3.013],.098,yellow)
+ for(let x of [fx+.564,fx+.671])rod([x,1.18,-3.009],[x,1.218,-3.009],.016,steel)
  rod([fx+1.012,0,-1.066],[fx+1.012,.55,-1.066],.047,steel)
  rod([fx+1.012,.498,-1.066],[fx+1.012,.574,-1.066],.275,ink)
  block(fx+1.012,-1.066,.5,.5)
@@ -210,7 +210,7 @@ function buildCell(){
   for(let h of [.09,.91,2.34])span(h,.053,.049,alloy)
   if(blueBase)span(.499,.78,.027,0x20386f)
   let low=blueBase?.938:.112
-  const glass=new T.Mesh(new T.BoxGeometry(side?.012:len,2.313-low,side?len:.012),new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.085,color:0x89cde0}))
+  const glass=new T.Mesh(new T.BoxGeometry(side?.012:len,2.313-low,side?len:.012),new T.MeshStandardMaterial({transparent:true,depthWrite:false,opacity:.115,color:0xbac3c7,roughness:.11,metalness:.68}))
   glass.position.set(side?line:mid,(2.313+low)/2,side?mid:line);scene.add(glass)
   const n=Math.ceil(len/1.44)
   for(let i=0;i<=n;i++)post(side?line:a+i*len/n,side?a+i*len/n:line)
@@ -293,6 +293,10 @@ function buildCell(){
  board('07','Technician’s Office','技术员办公室',-5.896,8.015,3.078,Math.PI/2,2.91)
  board('08','Lab Storage','实验室储藏间',-7.363,3.402,1.948,Math.PI/2,2.765)
 }
+
+
+
+
 
 
 
