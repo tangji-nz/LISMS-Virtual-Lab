@@ -185,7 +185,7 @@ function buildCell(){
  box(fx-.867,1.148,-2.140,.045,.44,.052,graphite)
  box(fx-.867,1.418,-2.140,.613,.39,.057,graphite,.24)
  box(fx-.29,1.015,-2.236,.47,.035,.154,graphite)
- for(let i=0;i<3;i++)box(fx+.095+i*.131,1.011,-2.440,.035,.024,.24,i===1?graphite:steel)
+
  for(let i=0;i<6;i++)box(fx-.29,1.036,-2.296+.022*i,.43,.006,.011,steel)
  for(let i of [1]){
   box(fx+i*.71,1.17,-3.470,.063,.59,.061,teal)

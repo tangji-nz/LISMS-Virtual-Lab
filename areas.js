@@ -16,6 +16,7 @@ function buildAreas(wire){
   const p=(s,t)=>[x+s*dx*w/2+t*dz*d/2,y,z+s*dz*w/2-t*dx*d/2]
   patch(id,[p(-1,1),p(1,1),p(1,-1),p(-1,-1)],crop)
  }
+ workshopFrame('bench',verts,()=>{
  // Workshop. Rolling cupboards, separate lockable drawers and tools at the shared window.
  for(const [z,id] of [[6.86,'doors'],[8.017,'doors'],[9.174,'drawer']]){
   for(let u of [-.42,.42])for(let x of [-.46,-1.23])rod([x-.026,.061,z+u],[x+.026,.061,z+u],.065,ink)
@@ -33,8 +34,11 @@ function buildAreas(wire){
    }
   }
  }
+ workshopFrame('vise',verts,()=>{
  face('vice',-.376,1.084,7.81,.108,.148,0,-1)
  face('viceCap',-.376,1.084,7.46,.107,.144,0,-1)
+
+ })
  for(let [id,x,z,w,d,h,col] of [['stone',-.824,8.109,.43,.322,.051,'timber'],['spanner',-.896,9.19,.49,.182,.043,ink],['red',-1.074,8.157,.283,.185,.048,orange],['pack',-.815,6.434,.28,.169,.107,white]]){
   box(x,.902+h/2,z,d,h,w,col)
   if(id==='pack')face(id,x+d/2+.002,.902+h/2,z,w,h,0,-1)
@@ -45,6 +49,8 @@ function buildAreas(wire){
   face(id,x+.019,.902+h/2,z,w,h,0,-1)
   box(x+.067,.923,z,.123,.042,w,col)
  }
+
+ })
  // DM Light 04 / 05. Shared riser, monitor pedestals and hand scanners.
  box(-1.964,.964,7.474,.503,.036,2.763,white)
  for(let z of [6.16,7.5,8.79])box(-1.964,.898,z,.416,.104,.044,ink)
@@ -193,6 +199,7 @@ function buildAreas(wire){
  box(1.124,.884,1.309,.066,.106,.151,ink)
  face('lcd',1.159,.886,1.309,.14,.095,0,-1)
  wire(ink,.007,[.418,1.478,1.26],[.344,1.163,1.21],[.368,.836,1.274],[.421,.832,1.59],[.411,.905,1.64])
+ workshopFrame('lathe',verts,()=>{
  // End wall of workshop, camera 03. Separate machine bed, headstock and apron.
  bench(0.517,6.478,1.394,.732,true,.86)
  box(0.518,.414,6.478,1.183,.801,.641,ink)
@@ -206,8 +213,11 @@ function buildAreas(wire){
  for(let x of [0.217,.988])rod([x,1.234,6.536],[x+.08,1.234,6.536],.085,steel)
  box(0.671,1.194,6.63,.202,.155,.112,ink)
  face('crank',0.671,1.194,6.689,.201,.15,1,0)
+
+ })
  box(-1.332,1.03,6.129,.377,.136,.054,ink)
  face('drivers',-1.332,1.03,6.159,.37,.135,1,0)
+ workshopFrame('wash',verts,()=>{
  // Raised lid and ribbed bed at the wash station.
  block(.306,9.516,1.099,.736)
  for(let x of [-.188,.8])for(let z of [9.208,9.824])box(x,.569,z,.063,1.138,.063,steel)
@@ -234,6 +244,8 @@ function buildAreas(wire){
   box(2.88,y,9.87,w,h,.086,white)
   face(id,2.88,y,9.824,w,h,-1,0)
  }
+
+ })
  // Computer desk, whiteboard, tripod and compact grey arm near the tool trolley.
  bench(6.412,2.632,1.336,2.747)
  for(let z of [1.956,3.175]){

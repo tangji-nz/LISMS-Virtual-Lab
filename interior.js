@@ -181,19 +181,21 @@ function buildRooms(){
  box(5.02,1.275,5.95,2.603,.117,.016,blue)
  bench(-2.24,7.89,1.16,3.64,false,.845)
  // Opposite side of the same wall, workshop bench and vice.
+ workshopFrame('bench',null,()=>{
  bench(-.858,8.05,1.17,3.68,true,.902)
  for(let i=0;i<3;i++){
   let z=6.86+i*1.157
   box(-.86,.448,z,1.01,.746,1.089,ink)
  }
+ workshopFrame('vise',null,()=>{
  box(-.55,.966,7.63,.42,.102,.598,blue)
  for(let z of [7.46,7.81]){box(-.537,1.089,z,.315,.204,.114,blue);box(-.535,1.194,z,.314,.03,.125,steel)}
  rod([-.534,1.043,7.2],[-.534,1.043,7.96],.04,steel)
  rod([-.534,.871,7.222],[-.534,1.244,7.222],.019,steel)
- for(let z of [6.37,9.72])for(let h of [1.32,1.76,2.17]){
-  box(-1.297,h,z,.423,.04,.542,ink)
-  tote(-1.27,h+.024,z,.287,.415,blue)
- }
+
+ })
+
+ })
 
 }
 
@@ -280,13 +282,11 @@ function addWorktopDetails(){
  }
  box(9.273,.798,-.687,.468,.038,1.174,0xccccca)
  for(let j=0;j<4;j++)box(9.24,.831,-1.106+.161*j,.114,.04,.113,ink)
+ workshopFrame('bench',null,()=>{
  // A small electronics tray, drill rack and tool boards.
  for(let j=0;j<3;j++){
   box(-.628,.939,8.85+j*.326,.442,.06,.303,j===0?0xb08766:blue)
   for(let k=0;k<6;k++)box(-.79+k*.061,.978,8.86+j*.326,.034,.031,.173,k%2?steel:ink)
-  const z=9.51+.105*j
-  box(-1.047,1.628,z,.172,.089,.095,yellow)
-  rod([-.976,1.62,z],[-.92,1.482,z],.038,ink)
  }
  for(let j=0;j<6;j++){
   const z=6.44+.141*j
@@ -296,14 +296,8 @@ function addWorktopDetails(){
  // Workshop tools beside the vise.
  tools(-.809,.906,8.444)
  for(let j=0;j<4;j++)spool(-.71,.91,6.552+.172*j,.073,[yellow,blue,teal,orange][j])
- for(let j=0;j<6;j++){
-   const z=6.226+j*.083
-   rod([-1.083,1.527,z],[-1.083,1.773,z],.024,[orange,blue,ink][j%3])
-   rod([-1.083,1.773,z],[-1.083,1.851,z],.007,steel)
- }
- box(-1.095,1.603,6.433,.093,.066,.542,ink)
- for(let z of [6.38,9.723])for(let j=0;j<2;j++)box(-1.461,1.628,z-.179+j*.361,.076,1.52,.055,steel)
 
+ })
  // Controls, display cables, supply bins, shelves and the corridor trolley.
  for(let i=0;i<3;i++){
   let x=-2.427+i*.374

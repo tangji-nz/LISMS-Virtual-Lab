@@ -2,7 +2,7 @@
 const stations=[
  [0,-4.518,-1.1,.7508,-.334,61],
  [1,7.38,-1.96,.49,-1.57,30],
- [2,.818,8.523,.558,1.352,72],
+ [2,5.90,7.51,.789,2.93,72],
  [3,-4.935,3.594,.727,-.025,59],
  [4,-4.025,7.08,.987,-1.57,58],
  [0,-5.281,-6.047,.242,-2.8714,66],
@@ -89,7 +89,7 @@ $('plan').onclick=()=>{
  $('officeJump').onclick=()=>{go(4);pos.set(-6.39,1.7,8.56);yaw=1.023;pitch=-.109;zone=5;labels()}
  dialog.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>go(+b.dataset.zone))
 }
-$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('Walk near a machine and select its name. Press M to jump between zones, V to switch to a real panorama and R to reset.','走近设备后点击名称。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details.','共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。')+'</p>')
+$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('Walk near a machine and select its name. Press M to jump between zones, V to switch to a real panorama and R to reset.','走近设备后点击名称。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details. G toggles multi-view Gaussian rendering on three robot arms.','共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。G 开关三台机械臂的多视角高斯渲染。')+'</p>')
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 if(!document.fullscreenEnabled)$('full').hidden=true
 // Inside-out sphere. At zero yaw the camera looks down -Z (u = .75).
@@ -221,6 +221,7 @@ onkeydown=e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
  keys[e.code]=1
  if(e.repeat)return
+ if(e.code==='KeyG'&&!photo)switchGS()
  if(e.code==='KeyL'){e.preventDefault();toggleLook();return}
  if(e.code==='Escape'&&(wantsLook||document.pointerLockElement===world)){releaseLook();return}
  if(e.code==='KeyF'&&near&&!photo)$('action').click()
@@ -282,13 +283,16 @@ function frame(time){
   const score=d+3*(1-facing)-(s[5]?.76:0)
   if(!(zone===5||zone===2&&s[0]<0)&&d<(s[5]?3.25:2.3)&&score<best&&facing>.64&&!(pos.z<6&&s[1]>6&&s[0]>0)&&!(pos.z>2&&s[1]<0)){best=score;m=s}}
  if(near!==m){near=m;$('action').hidden=!near;if(near)$('action').textContent='ⓘ　'+equipmentName(near)}
- movePallet(time);cam.rotation.set(pitch,yaw,0,'YXZ');map();reflectPass.update(time);renderer.render(scene,cam);requestAnimationFrame(frame)
+ scene.userData.fanUpdate();movePallet(time);cam.rotation.set(pitch,yaw,0,'YXZ');map();reflectPass.update(time);drawCellField();renderer.render(scene,cam);requestAnimationFrame(frame)
 }
 window.alignProbes?.(stations);syncLocale()
  // Prime the glass and the materials visible at the workshop before the first displayed frame.
  go(2);cam.rotation.set(pitch,yaw,0,'YXZ')
  reflectPass.update(performance.now());renderer.render(scene,cam)
  go(0);preload(5);frame(performance.now())
+
+
+
 
 
 

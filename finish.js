@@ -55,7 +55,7 @@ function setupGlass(){
   const changed=current!==target;current=target
   if(!target)return
   const fade=T.MathUtils.smoothstep(5-best,0,1.2)
-  target.material.userData.reflection.value=fade
+  target.material.userData.reflection.value=fade*(target.position.z>9.98?.54:1)
   if(!changed&&time-lastTime<500&&(time-lastTime<24||cam.position.distanceToSquared(last)<.000025))return
   const {width:w,height:h,depth:d}=target.geometry.parameters
   const center=target.position,n=w<d?new V(1,0,0):new V(0,0,1)
@@ -130,5 +130,6 @@ function desktopMap(terrain){
   for(let i=0;i<8;i++){g.fillStyle=['#d8edf9','#4087b8','#e7b452'][i%3];g.fillRect(302+i*21,h-15,12,12)}
  })
 }
+
 
 

@@ -141,6 +141,7 @@ function detailLab(){
   }
   screw([x+.145,h+.006,z],up.toArray(),.009)
  }
+ workshopFrame('bench',null,()=>{
  driver(-.89,.923,7.65,red);driver(-.84,.923,7.704,blue)
  cutters(-.533,.92,8.104);cutters(-.517,.92,8.524)
  for(let i=0;i<10;i++){
@@ -153,15 +154,20 @@ function detailLab(){
   rod([-.466,.905,z],[-.466,1.012,z],.055,steel)
   for(let i=0;i<7;i++)rod([-.466+.031*Math.sin(2*i),.992,z+.033*Math.cos(i)],[-.47+.063*Math.sin(i*2),1.106+.028*(i%3),z+.062*Math.cos(i)],.007,[yellow,black,red,blue][i%4])
  }
+ workshopFrame('vise',null,()=>{
  for(let s of [-1,1]){
   box(-.553,1.187,7.63+s*.055,.29,.063,.015,steel)
   for(let x of [-.661,-.432])screw([x,1.187,7.63+s*.063],[0,0,s])
  }
+
+ })
  for(let i=0;i<4;i++){
   const z=7.188+i*.083
-  box(-1.436,1.279,z,.047,.081,.081,white)
-  wire(black,.005,socket([-1.412,1.281,z],[1,0,0],.013),[-1.286,1.203,z],[-1.342,.992,z+.053],[-1.29,.922,z+.146],[-1.28,.924,7.673+i*.03])
+  box(-1.51,.966,z,.047,.081,.081,white)
+  wire(black,.005,socket([-1.486,.968,z],[1,0,0],.013),[-1.286,.929,z],[-1.342,.934,z+.053],[-1.29,.922,z+.146],[-1.28,.924,7.673+i*.03])
  }
+
+ })
  for(let j of [-1,1]){
   box(9.238,.813,-2.42+j*.08,.86,.044,.052,alu)
   box(9.238,.836,-2.42+j*.08,.86,.003,.011,black)
@@ -219,6 +225,7 @@ function detailLab(){
   box(x,.03,z,len,.005,.085,yellow)
   for(let j=.052;j<len-.04;j+=.155)box(x-len/2+j,.034,z,.072,.004,.092,black,.49)
  }
+ workshopFrame('bench',null,()=>{
  // Workbench socket index and tray of sockets.
  box(-.992,.973,8.646,.259,.102,.34,ink)
  for(let i=0;i<3;i++)for(let j=0;j<4;j++){
@@ -226,6 +233,8 @@ function detailLab(){
   rod([x,1.021,z],[x,1.074,z],.022+i*.003,steel)
   rod([x,1.074,z],[x,1.075,z],.014+i*.003,black)
  }
+
+ })
  // Monitor cart uses an open profile frame, visible in both 09 and 11.
  for(let z of [5.352,5.664]){
   box(2.113,.938,z,2.107,.048,.054,alu)
@@ -305,6 +314,8 @@ function detailLab(){
  for(let y of [1.167,2.319])box(-1.518,y,8.07,.041,.021,2.51,black)
  for(let x of [3.74,5.05,6.301])box(x,1.794,5.967,.022,1.239,.026,black)
  for(let y of [1.184,2.397])box(5.02,y,5.968,2.591,.016,.036,steel)
+ workshopFrame('bench',null,()=>{
+ workshopFrame('vise',null,()=>{
  // Vise spindle, jaws, parallel grooves, stepped base and mounting tabs.
  rod([-.54,.919,7.617],[-.54,.958,7.617],.181,blue)
  for(let s of [-1,1]){
@@ -315,6 +326,10 @@ function detailLab(){
  rod([-.54,1.033,7.271],[-.54,1.033,7.151],.043,steel)
  rod([-.54,.913,7.169],[-.54,1.135,7.169],.011,alu)
  for(let y of [.909,1.134])rod([-.54,y,7.169],[-.54,y+.019,7.169],.02,black)
+
+ })
+
+ })
  // Loose fastener bins, driver bits, clamp rack and power tools.
  function bin(x,y,z,w,d,c){
   box(x,y+.005,z,w,.01,d,c)
@@ -327,26 +342,20 @@ function detailLab(){
    rod([a,y+.021,b],[a+.012,y+.05+j%3*.009,b],.01,j%2?steel:black)
   }
  }
+ workshopFrame('bench',null,()=>{
  for(let i=0;i<3;i++)bin(-1.094,.902,7.169+.21*i,.27,.187,[red,blue,orange][i])
- for(let i=0;i<3;i++){
-  const z=7.17+i*.254
-  rod([-1.259,1.2,z],[-1.247,1.406,z+.04],.033,black)
-  box(-1.258,1.418,z,.106,.102,.193,i===1?yellow:red)
-  box(-1.259,1.201,z,.115,.062,.143,black)
-  rod([-1.258,1.416,z+.089],[-1.258,1.416,z+.149],.032,steel)
- }
  for(let i=0;i<6;i++){
   let z=9.041+i*.046
   box(-.481,.916,z,.157,.027,.022,steel)
   rod([-.55,.93,z],[-.55,.957,z],.015,black)
  }
- box(-1.167,1.174,7.432,.258,.029,.816,steel)
- for(let z of [7.04,7.825])box(-1.292,1.034,z,.019,.264,.022,steel)
  for(let j=0;j<4;j++){
   const z=6.968+j*.137
   rod([-.418,.903,z],[-.418,.918,z],.051,ink)
   rod([-.418,.918,z],[-.418,.926,z],.034,steel)
  }
+
+ })
  // Electronics benches: test boards, pins, leads and small instrument cases.
  function boardAt(x,h,z){
   box(x,h+.009,z,.153,.014,.107,teal)
@@ -370,7 +379,8 @@ function detailLab(){
   rod([x-.071,h+.015,z+.052],[x+.088,h+.015,z+.094],.005,blue)
  }
  box(-1.737,1.011,-2.219,.064,.038,.104,black)
- buildAreas(wire)
+ buildAreas(wire);buildRelief(wire)
+ addWindowTools(wire)
  // Merge tube meshes using vertex colours. Keep segment bounds available for offline baking.
  const tubes=scene.children.filter(o=>o.geometry?.isTubeGeometry||o.geometry?.type==='TubeGeometry')
  const pos=[],norm=[],rgb=[],idx=[],bounds=[]

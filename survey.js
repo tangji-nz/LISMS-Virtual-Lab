@@ -157,15 +157,6 @@ function buildSurvey(){
  const x=-.479,z=-1.64
  box(x,1.018,z,.499,.391,.477,white)
  box(x,1.019,z+.239,.454,.334,.009,ink)
- for(let j=0;j<2;j++){
-  let a=x+.136,b=1.105-j*.168
-  rod([a,b,z+.244],[a,b,z+.253],.079,steel)
-  rod([a,b,z+.253],[a,b,z+.256],.064,dark)
-  for(let k=0;k<6;k++){
-   const r=k*Math.PI/3
-   box(a+.032*Math.cos(r),b+.032*Math.sin(r),z+.26,.011,.044,.009,gray,r)
-  }
- }
  for(let s of [-1,1]){
   box(x+.231*s,1.013,z+.246,.018,.369,.016,steel)
   box(x,1.013+s*.176,z+.247,.469,.016,.017,steel)

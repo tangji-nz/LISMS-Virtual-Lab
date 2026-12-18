@@ -27,7 +27,7 @@ const H=3.55;
 function wall(x,z,w,d){
  box(x,H/2,z,w,H,d,'plaster');box(x,.075,z,w+.02,.15,d+.02,ink);block(x,z,w,d);shadow(x,z,w+1,d+1)
 }
-wall(0,-8,20,.16);wall(0,10,20,.16);wall(-10,1,.16,18);wall(10,1,.16,18)
+wall(0,-8,20,.16);buildHallWindow();wall(-10,1,.16,18);wall(10,1,.16,18)
 wall(-7.5,-1.23,.12,13.54);
 box(0,H,1,20,.1,18,'ceiling')
 for(let x=-10;x<=10;x++)box(x,H-.055,1,.016,.012,18,steel)
@@ -78,9 +78,26 @@ function conveyor(x,z,w,d){
 for(let z of [-3.1,-3.8,-4.5,-5.2,-5.9,-6.6])conveyor(-6.58,z,.67,.68)
 const movePallet=buildBelt()
 const pallet=new T.Group();scene.add(pallet)
-function cargo(x,y,w,h,d,c){let m=new T.Mesh(cube,new T.MeshStandardMaterial({color:c,roughness:c===ink?.33:.38,metalness:c===ink?.28:.13,envMapIntensity:.58}));m.scale.set(w,h,d);m.position.set(x,y,0);pallet.add(m)}
-cargo(0,.911,.32,.05,.362,ink)
-for(let i of [-1,0,1])cargo(i*.101,.956,.076,.04,.28,[orange,teal,yellow][i+1])
+// Low profile fixture, four capped cylindrical parts as seen in 01 and 07.
+function carrierParts(geometry,rows){
+ const obj=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({roughness:.36,metalness:.18}),rows.length)
+ rows.forEach(([x,y,z,w,h,d,c],i)=>{
+  temp.position.set(x,y,z);temp.rotation.set(geometry===cube?0:Math.PI/2,0,0)
+  temp.scale.set(w,h,d);temp.updateMatrix()
+  obj.setMatrixAt(i,temp.matrix);obj.setColorAt(i,new T.Color(c))
+ })
+ pallet.add(obj)
+}
+const fixture=[[0,.902,0,.307,.028,.349,steel],[0,.922,0,.284,.021,.321,ink]],bars=[]
+for(let i=0;i<4;i++){
+ const x=(i-1.5)*.067
+ bars.push([x,.952,0,.019,.193,.019,[0x2459a8,0x276b49,0xd23225,0xe2bd37][i]])
+ for(let s of [-1,1]){
+  fixture.push([x,.943,s*.107,.048,.021,.028,0x383736])
+  bars.push([x,.952,s*.108,.016,.023,.016,steel],[x,.952,s*.126,.009,.015,.009,white])
+ }
+}
+carrierParts(cube,fixture);carrierParts(cylinder,bars)
  // Neighbouring compact machine by the analytics desks in view 0026
  block(1.15,-6.89,1.18,1.17)
  for(let i of [-1,1])for(let j of [-1,1])box(1.15+i*.522,.34,-6.89+j*.513,.067,.68,.067,0x98362a)
