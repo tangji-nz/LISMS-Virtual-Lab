@@ -66,16 +66,7 @@ function hazard(x,z,w){
  box(x,.012,z,w,.012,.15,yellow)
  for(let i=-w/2+.08;i<w/2;i+=.23)box(x+i,.022,z,.105,.01,.18,ink,.53)
 }
-hazard(-5.2,.94,2.08)
-function conveyor(x,z,w,d){
- block(x,z,w,d);shadow(x,z,w+1.4,d+1)
- for(let i of [-1,1]){
- box(x,.89,z+i*d*.5,w,.14,.065,steel);box(x,.78,z+i*d*.5,w,.06,.07,teal)
- for(let j of [-1,0,1]){let a=x+j*(w/2-.15),b=z+i*(d/2-.06);box(a,.43,b,.075,.86,.075,teal);box(a,.045,b,.16,.09,.16,ink)}
- }
- for(let a=.035;a<w;a+=.082)rod([x-w/2+a,.91,z-d*.5],[x-w/2+a,.91,z+d*.5],.038,white)
-}
-for(let z of [-3.1,-3.8,-4.5,-5.2,-5.9,-6.6])conveyor(-6.58,z,.67,.68)
+hazard(-5.2,2.42,2.08)
 const movePallet=buildBelt()
 const pallet=new T.Group();scene.add(pallet)
 // Low profile fixture, four capped cylindrical parts as seen in 01 and 07.
@@ -147,6 +138,7 @@ box(-7.351,2.199,3.281,.049,.07,.344,steel)
 box(-7.335,1.116,3.285,.036,.393,.13,steel)
 box(-7.345,1.466,2.887,.024,.083,.299,white)
 block(-7.38,3.402,.156,2.054)
+ workshopFrame('front',null,()=>{
 // Cabinet backed directly against the outer face of the short front fence.
 for(let x of [-7.131,-6.555]){
  box(x,.911,1.247,.562,1.759,.475,white);block(x,1.247,.562,.475)
@@ -157,9 +149,14 @@ for(let x of [-7.131,-6.555]){
  }
  for(let i of [-1,1])box(x+i*.226,.03,1.427,.045,.06,.049,ink)
 }
+
+ })
+ workshopFrame('front',null,()=>{
 rod([-6.436,1.793,1.25],[-6.436,2.256,1.25],.034,ink)
 rod([-6.436,2.256,1.25],[-6.217,2.389,.957],.034,ink)
-desk(-.86,1.49,1.58,true)
+
+
+ })
 display(9.82,2.065,-2.04,5.1,2.47,1)
 box(9.74,2.125,-2.04,.03,2.25,4.5,white)
 
@@ -167,7 +164,7 @@ box(9.74,2.125,-2.04,.03,2.25,4.5,white)
 display(4.6,2.4,-7.54,2.34,1.29);for(let x of [3.94,5.26])box(x,3,-7.54,.045,1,.045,ink)
 display(2.15,2.467,5.86,2.64,1.4);block(2.11,5.5,2.34,.41)
 
-door(9.56,5.9,.745)
+
 // Black framed entry, DM Light screens facing west.
 box(-4.33,1.31,9.84,2.77,2.62,.12,ink)
 for(let x of [-4.97,-3.7]){

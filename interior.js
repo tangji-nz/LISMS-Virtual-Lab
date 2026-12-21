@@ -102,9 +102,11 @@ function officeChair(x,z,yaw=0){
   let [u,v]=loc(a,b);box(u,y,v,w,h,d,c,yaw)
  }
  block(x,z,.58,.62);shadow(x,z,1.45,1.43)
- item(0,.479,0,.55,.115,.52,'cloth');item(0,.41,0,.48,.04,.47,ink)
- item(0,.76,.256,.086,.62,.049,ink)
- item(0,.924,.277,.52,.481,.089,'cloth')
+ cushion(x,.475,z,yaw,false)
+ const [bx,bz]=loc(0,.283)
+ cushion(bx,.824,bz,yaw,true)
+ item(0,.401,0,.396,.054,.379,ink)
+ item(0,.611,.259,.073,.431,.045,ink)
  for(let s of [-1,1]){item(.278*s,.548,.063,.035,.271,.047,ink);item(.278*s,.676,.01,.054,.038,.336,ink)}
  rod([x,.076,z],[x,.425,z],.05,ink)
  for(let j=0;j<5;j++){
@@ -201,30 +203,25 @@ function buildRooms(){
 
 function buildAnalytics(){
  // Work islands and the row of monitors at the blinds, from 0026/0027/0030.
- for(let x of [2.96,6.39]){
+ for(let x of [3.102,6.39]){
   bench(x,-6.98,2.58,1.15)
   for(let j=-1;j<=1;j++)pc(x+j*.776,-7.11,.78,-j*.23,j===0&&x<4)
   officeChair(x-.18,-5.97,-.19)
   box(x,.44,-7.22,2.2,.069,.055,steel)
   box(x,1.848,-7.705,3.23,2.38,.035,'cloth')
  }
+ workshopFrame('island',null,()=>{
  for(let z of [-3.55,-2.57]){
   const other=z< -3
-  bench(3.13,z,2.384,.95,other)
+  bench(3.13,z-(other?.089:0),2.384,other?1.128:.95,false)
   for(let i of [-1,1]){
-   pc(3.13+i*.524,z+(other?.21:-.21),.78,other?Math.PI:0,!other&&i===-1)
-   officeChair(3.13+i*.544,z+(other?-.891:.926),(other?Math.PI:0)+i*.144)
+   pc(3.13+i*.524,z+(-.21),.78,other?Math.PI:0,!other&&i===-1)
+   officeChair(3.13+i*.544,z+(other?-.999:.896),(other?Math.PI:0)+i*.144)
   }
  }
- bench(2.493,-.048,1.47,.85,true)
- pc(2.6,-.129,.78,Math.PI)
- for(let i=0;i<4;i++)box(2.058+i*.079,.933,-.08,.074,.299,.252,[white,teal,yellow,steel][i])
- officeChair(3.037,-.924,Math.PI-.26)
  tote(3.196,.791,-3.484,.373,.391,0xcd8e4c)
- bench(6.7,-4.07,2.882,1.06,true)
- pc(6.372,-4.27,.78,0,true);pc(7.16,-4.27)
- officeChair(6.738,-3.119,.18)
- for(let i=0;i<5;i++)box(5.534+i*.069,.964,-4.26,.062,.35,.232,[ink,white,teal,blue,yellow][i])
+
+ })
  for(let x of [8.15,8.93])for(let z of [-7.544,-6.42])box(x,1.072,z,.045,2.15,.045,ink)
  for(let h of [.16,.53,1.07,2.13])box(8.54,h,-6.983,.82,.044,1.158,ink)
  tote(8.54,1.095,-7.12,.677,.7,steel)
@@ -299,6 +296,7 @@ function addWorktopDetails(){
 
  })
  // Controls, display cables, supply bins, shelves and the corridor trolley.
+ workshopFrame('front',null,()=>{
  for(let i=0;i<3;i++){
   let x=-2.427+i*.374
   for(let j=0;j<3;j++)tote(x,.13+j*.329,.53,.341,.42,yellow)
@@ -308,6 +306,8 @@ function addWorktopDetails(){
  block(-2.053,.521,1.169,.47)
  for(let x of [-2.606,-1.5])for(let z of [.338,.726])rod([x-.02,.048,z],[x+.02,.048,z],.046,ink)
  for(let j=0;j<3;j++)box(-2.053,.308+j*.329,.32,1.151,.045,.037,steel)
+
+ })
  // Yellow mobile units visible beyond the assembly station.
  for(let z of [-2.443,-1.64]){
   box(-.479,.397,z,.548,.72,.673,yellow)

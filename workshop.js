@@ -1,13 +1,16 @@
 // Rotate whole fixtures, including collision, photographs and cable paths, before batching.
 function workshopFrame(mode,verts,emit){
- const [tx,tz]={vise:[0,0],bench:[-2.73,8.38],lathe:[-7.54,8.59],wash:[-.015,9.66]}[mode]
+ const [tx,tz]={front:[0,1.48],island:[7.64,-.48],seat:[.38,-.46],rail:[0,0],cart:[-.98,1.98],southGroup:[-.96,0],tripod:[-.19,.695],south:[0,-1.06],vise:[0,0],bench:[-2.73,8.38],lathe:[-7.54,8.59],wash:[-.015,9.66]}[mode]
  const start=new Map([...groups].map(([k,b])=>[k,b.ms.length])),i0=boxes.length,n=scene.children.length,v0=verts?.length||0
  emit()
  const m=new T.Matrix4().makeRotationY(Math.PI/2).setPosition(tx,0,tz)
+ const translate=['front','cart','south','seat','rail','southGroup','tripod'].includes(mode)
+ if(translate)m.makeTranslation(tx,0,tz)
+ if(mode==='rail')m.makeScale(1,.892,1)
  if(mode==='vise')m.makeTranslation(-.54,.902,7.32).scale(new V(.69,.69,.69)).multiply(new T.Matrix4().makeTranslation(.54,-.902,-7.63))
  for(const [k,b] of groups)for(let i=start.get(k)||0;i<b.ms.length;i++)b.ms[i].premultiply(m)
  for(let i=i0;i<boxes.length;i++){
-  const [a,b,c,d]=boxes[i];boxes[i]=[b+tx,tz-c,d+tx,tz-a]
+  const [a,b,c,d]=boxes[i];boxes[i]=translate?[a+tx,b+tz,c+tx,d+tz]:[b+tx,tz-c,d+tx,tz-a]
  }
  for(let i=v0;i<(verts?.length||0);i+=3){new V().fromArray(verts,i).applyMatrix4(m).toArray(verts,i)}
  for(const o of scene.children.slice(n)){

@@ -1,16 +1,16 @@
 // zone, x, z, panorama u facing plan north, suggested yaw, original photo
 const stations=[
  [0,-4.518,-1.1,.7508,-.334,61],
- [1,7.38,-1.96,.49,-1.57,30],
+ [1,5.83,-1.17,.49,1.57,30],
  [2,5.90,7.51,.789,2.93,72],
  [3,-4.935,3.594,.727,-.025,59],
  [4,-4.025,7.08,.987,-1.57,58],
  [0,-5.281,-6.047,.242,-2.8714,66],
  [0,-3.514,-3.456,.904,-.248,68],
  [0,-1.668,-1.26,.7801,.008,62],
- [1,3.65,.61,.035,3.025,27],
+ [1,3.14,-.78,.035,-.27,27],
  [1,1.49,-5.14,.728,1.2,26],
- [3,2.175,3.61,.726,3.14,71],
+ [3,1.38,4.38,.726,-.515,71],
  [0,-1.528,-5.052,.25176,2.41075,67]
 ]
 const zones=[['Smart Manufacturing Cell','智能制造单元'],['AI & Analytics','人工智能与数据分析'],['Workshop','加工车间'],['Lab Entrance','实验室入口'],['DM Light Testbed','轻量化数字制造测试平台'],['Technician’s Office','技术员办公室']]
@@ -19,10 +19,12 @@ spots.push(
  [-4.753,-4.233,'ABB IRB 1300-11/0.9','The pedestal-mounted ABB faces the workpiece carrier on the curved conveyor.','左侧 ABB 安装在独立立柱上，末端朝向输送线上的工件托盘。','abb'],
  [-4.335,-6.626,'ABB · Window station','The second ABB stands by the diagonal brace near the window. Its exact model is unconfirmed.','靠窗斜撑附近的另一台 ABB 机械臂，具体型号尚未核实。'],
  [-1.791,-3.512,'Franka Research 3','The white collaborative arm is mounted on the teal assembly bench.','这台白色协作机械臂安装在蓝绿色框架的装配工作台上。','franka'],
- [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','The conveyor links the robot workstations. The model uses a serpentine path.','输送线连接机器人工作站。模型采用蛇形回转布局。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[3.13,-3.1,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
+ [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','The conveyor links the robot workstations. The model uses a serpentine path.','输送线连接机器人工作站。模型采用蛇形回转布局。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[4.58,-3.61,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
 const translatedTitles=['库卡 KR 10 R1100-2','ABB IRB 1300-11/0.9 机械臂','窗边 ABB 机械臂','弗兰卡研究型协作臂 FR3','数控车床','蛇形输送线','轻量化数字制造测试平台','三维打印','人工智能与数据分析']
-spots.push([.739,1.502,'3D Printer','The enclosed printer and its rolling cabinet stand beside the cell fence.','封闭式打印机和移动柜位于制造单元围栏旁。'])
+spots.push([.739,2.982,'3D Printer','The enclosed printer and its rolling cabinet stand beside the cell fence.','封闭式打印机和移动柜位于制造单元围栏旁。'])
 translatedTitles.push('三维打印机')
+spots.push([-6.32,-2.197,'ABB OmniCore C30','Two controllers with FlexPendant units.','两台控制器各配一台手持示教器。'],[-6.58,-4.8,'Linear conveyor','Twin tracks support individual transfer pallets.','双轨支撑独立的传送托盘。'])
+translatedTitles.push('ABB 控制器','直线托盘输送线')
 function equipmentName(s){return cn?translatedTitles[spots.indexOf(s)]:s[2]}
 function syncLocale(){
  document.documentElement.lang=cn?'zh-CN':'en'
@@ -46,7 +48,7 @@ function toast(msg){clearTimeout(timer);$('notice').textContent=msg;$('notice').
 function detect(){
  if(pos.z>=5.54&&pos.x< -6.01)return 5
  if(pos.z>=6)return pos.x< -6.01?5:pos.x< -1.56?4:2
- if(pos.z<.95&&pos.x<.2)return 0
+ if(pos.z<2.43&&pos.x<.2)return 0
  return pos.z<6&&pos.x>=3.9||pos.z<2&&pos.x>=.2?1:3
 }
 function nearest(){
@@ -244,7 +246,7 @@ stick.onlostpointercapture=()=>{joy=[0,0];stick.firstChild.style.transform=''}
 let ctx=$('map').getContext('2d')
 function map(){
  let a=ctx;a.setTransform(16,0,0,15,176,132);a.fillStyle='#e9eff2';a.fillRect(-11,-9,22,20)
- a.fillStyle='#a3e3d9';let areas=[[-7.5,-8,7.7,8.95],[.2,-8,9.8,14],[-1.56,6,11.56,4],[-10,1,20,5],[-5.85,6,4.29,4],[-10,5.54,3.99,4.46]];a.fillRect(...areas[zone])
+ a.fillStyle='#a3e3d9';let areas=[[-7.5,-8,7.7,10.43],[.2,-8,9.8,14],[-1.56,6,11.56,4],[-10,2.43,20,3.57],[-5.85,6,4.29,4],[-10,5.54,3.99,4.46]];a.fillRect(...areas[zone])
  boxes.forEach(([x,z,u,v],i)=>{a.fillStyle=i<12?'#415d70':'#8296a4';a.fillRect(x,z,Math.max(u-x,.15),Math.max(v-z,.15))})
  stations.forEach(([,x,z],i)=>{a.fillStyle=i===site?'#f48625':'#fff';a.strokeStyle='#167978';a.lineWidth=.09;a.beginPath();a.arc(x,z,.25,0,Math.PI*2);a.fill();a.stroke()})
  a.translate(pos.x,pos.z);a.rotate(-yaw);a.beginPath();a.moveTo(0,-1.05);a.lineTo(.7,.74);a.lineTo(0,.48);a.lineTo(-.7,.74);a.closePath();a.strokeStyle='white';a.lineWidth=.24;a.stroke();a.fillStyle='#007e74';a.fill()

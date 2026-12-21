@@ -215,13 +215,13 @@ function buildCell(){
   const n=Math.ceil(len/1.44)
   for(let i=0;i<=n;i++)post(side?line:a+i*len/n,side?a+i*len/n:line)
  }
- panel(-7.45,-6.23,.95,false,true)
- panel(-4.29,.2,.95,false,true)
+ panel(-7.45,-6.23,2.43,false,true)
+ panel(-4.29,.2,2.43,false,true)
  panel(-7.91,-5.56,.2,true,false)
- panel(-3.84,.95,.2,true,false)
- box(-5.26,2.34,.95,1.96,.06,.062,alloy)
+ panel(-3.84,2.43,.2,true,false)
+ box(-5.26,2.34,2.43,1.96,.06,.062,alloy)
  box(.2,2.34,-4.7,.062,.06,1.72,alloy)
- box(-5.26,2.39,.95,1.96,.04,.089,steel)
+ box(-5.26,2.39,2.43,1.96,.04,.089,steel)
  // Static visual details only. The source images show upper and lower
  // yellow sections at the front and shorter uprights at the side.
  // Electronics at the outer face of the glass, adjacent to the side opening.
@@ -232,7 +232,7 @@ function buildCell(){
   box(.581,1.5,z,.069,.194,.125,i%3===0?teal:steel)
   loom([[.604,1.405,z],[.64,1.29,z],[.627,1.17,z+.194]],.009,graphite)
  }
- block(.41,-2.61,.25,1.34)
+ // Collision covered by the workstation below.
  const badge=tex(384,96,a=>{a.fillStyle='#f6bc17';a.fillRect(0,0,384,96);a.fillStyle='#253449';a.font='900 90px Arial';a.fillText('SICK',80,81)})
  function sick(x,z,side,lo,hi,lit,split=false){
   function part(bottom,top){
@@ -250,13 +250,14 @@ function buildCell(){
   if(split){part(.16,.842);part(1.04,hi)}else part(lo,hi)
   block(x,z,.09,.09)
  }
- for(const x of [-6.164,-4.356])sick(x,.94,false,.16,2.09,true,true)
+ for(const x of [-6.164,-4.356])sick(x,2.42,false,.16,2.09,true,true)
  for(const z of [-5.49,-3.91])sick(.202,z,true,.62,1.782,false)
  // Distinct yellow uprights at the assembly station.
  post(-2.67,-1.25);block(-2.67,-1.25,.07,.07)
  sick(-2.746,-1.25,true,.123,2.118,false)
- sick(-2.67,.888,true,.12,2.118,true)
+ sick(-2.67,2.368,true,.12,2.118,true)
  // Open passage between the freestanding SICK column and front enclosure.
+ workshopFrame('front',null,()=>{
  // Joint brackets and cable tray along the front header.
  for(let x of [-6.23,-4.29,-3.1675,-2.045,-.9225,.2]){
   for(let y of [.91,2.31]){
@@ -268,6 +269,8 @@ function buildCell(){
  for(let i=0;i<86;i++)box(-6.196+i*.074,2.407,.95,.034,.046,.1,ink)
  box(-4.164,1.028,1.032,.171,.246,.13,yellow)
  for(let y of [.986,1.09])rod([-4.164,y,1.09],[-4.164,y,1.146],.04,y>1?blue:0xd12a23)
+
+ })
  // Bilingual suspended wayfinding. The two faces are readable in either direction.
  function board(id,en,zh,x,z,w,angle=0,y=2.77){
   const h=.565,c=Math.cos(angle),s=Math.sin(angle)
@@ -283,8 +286,8 @@ function buildCell(){
    box(x+c*d*w*.38,(H+y)/2,z-s*d*w*.38,.019,H-y,.019,ink)
   }
  }
- board('01','Smart Manufacturing Cell','智能制造单元',-5.01,.95,3.42)
- board('02','AI & Analytics','人工智能与数据分析',2.05,1.72,3.1)
+ board('01','Smart Manufacturing Cell','智能制造单元',-5.01,2.43,3.42)
+ board('02','AI & Analytics','人工智能与数据分析',2.05,2.43,3.1)
  board('03','Workshop','加工车间',8.2,5.79,2.51,Math.PI)
  board('04','Lab Entrance','实验室入口',-4.28,9.62,2.76,Math.PI,2.94)
  board('05','DM Light Testbed','轻量化数字制造测试平台',-2.73,5.79,3.02,Math.PI)

@@ -147,6 +147,7 @@ function buildAreas(wire){
   face('off',9.429,1.187,z,.699,.394)
   top('keyA',9.155,.82,z,.416,.151)
  }
+ workshopFrame('island',verts,()=>{
  for(let x of [2.606,3.654]){
   face('pc',x,1.187,-3.791,.7,.392,-1,0)
   top('keys',x,.82,-4.065,.416,.152,-1,0)
@@ -157,6 +158,9 @@ function buildAreas(wire){
  box(3.11,.869,-2.879,.299,.178,.186,steel)
  face('meter',3.11,.869,-2.783,.294,.171,1,0)
  for(let x of [2.606,3.654])for(let j=0;j<3;j++)wire(j===1?steel:ink,.004,[x,1.132,-3.704],[x+.114,.864,-3.604],[x+.23,.79,-3.329+j*.079],[x+.138,.816,-3.12],[x+.07,1.12,-2.809])
+
+ })
+ workshopFrame('cart',verts,()=>{
  // Tool trolley by the assembly tables.
  block(5.316,-.41,.78,1.587);shadow(5.316,-.41,1.5,2.2)
  for(let y of [.186,.845])box(5.316,y,-.41,.772,.037,1.58,'timber')
@@ -174,6 +178,9 @@ function buildAreas(wire){
  top('keyA',5.32,1.102,-.461,.43,.16)
  box(5.358,.992,-.014,.288,.256,.274,0xbd8951)
  face('stuff',5.211,.992,-.014,.272,.255)
+
+ })
+ workshopFrame('front',verts,()=>{
  // Relocated printer: preserve the aisle and use the same footprint for collision and map.
  const X=.739,Z=1.502
  block(X,Z,.863,.813);shadow(X,Z,1.68,1.63)
@@ -199,6 +206,8 @@ function buildAreas(wire){
  box(1.124,.884,1.309,.066,.106,.151,ink)
  face('lcd',1.159,.886,1.309,.14,.095,0,-1)
  wire(ink,.007,[.418,1.478,1.26],[.344,1.163,1.21],[.368,.836,1.274],[.421,.832,1.59],[.411,.905,1.64])
+
+ })
  workshopFrame('lathe',verts,()=>{
  // End wall of workshop, camera 03. Separate machine bed, headstock and apron.
  bench(0.517,6.478,1.394,.732,true,.86)
@@ -247,17 +256,6 @@ function buildAreas(wire){
 
  })
  // Computer desk, whiteboard, tripod and compact grey arm near the tool trolley.
- bench(6.412,2.632,1.336,2.747)
- for(let z of [1.956,3.175]){
-  pc(6.427,z,.78,-Math.PI/2)
-  face('pc',6.396,1.187,z,.695,.391)
-  top('keys',6.122,.82,z,.416,.151)
-  officeChair(5.392,z,-Math.PI/2)
- }
- box(6.681,1.035,2.586,.413,.51,.203,ink)
- face('server',6.472,1.035,2.586,.201,.507)
- for(let j=0;j<7;j++)box(6.137+j*.032,.914,1.419,.029,.268,.21,j%3?white:blue)
- face('notes',6.119,.914,1.419,.206,.266)
  box(5.006,.82,5.896,1.353,.562,.039,steel)
  face('board',5.006,.82,5.873,1.33,.543,-1,0)
  box(5.184,.837,5.859,.074,.141,.032,yellow)
@@ -269,6 +267,7 @@ function buildAreas(wire){
  }
  rod([.584,.537,5.327],[.584,1.432,5.327],.021,yellow)
  box(.584,1.461,5.327,.179,.107,.127,ink);block(.584,5.327,.52,.521)
+ workshopFrame('south',verts,()=>{
  box(6.414,.434,.449,.614,.855,.579,steel);block(6.414,.449,.614,.579)
  face('omron',6.105,.457,.449,.553,.709)
  rod([6.414,.861,.449],[6.414,1.033,.449],.119,steel)
@@ -277,6 +276,7 @@ function buildAreas(wire){
  rod([6.179,1.36,.807],[6.179,1.157,.807],.052,ink)
  for(let [x,y,z] of [[6.414,1.031,.449],[6.448,1.526,.496],[6.179,1.36,.807]])rod([x-.105,y,z],[x+.105,y,z],.098,steel)
  wire(ink,.008,[6.339,.872,.428],[6.317,1.237,.49],[6.363,1.562,.537],[6.189,1.275,.755])
+ })
  // Clip the measured clock dial to the round housing.
  const [cx,cy,cw,ch]=areas.uv.clock
  for(let i=0;i<48;i++)for(let a of [null,i*Math.PI/24,(i+1)*Math.PI/24]){

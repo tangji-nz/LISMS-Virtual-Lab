@@ -106,13 +106,7 @@ function buildSurvey(){
    for(let i=0;i<11;i++)box(x+.347,.42+.021*i,z,.013,.009,.453,ink)
   }else for(let h of [.225,.935]){
    box(x,h-.018,z,.812,.036,.64,pale)
-   box(x+.034,h+.115,z,.643,.23,.516,gray)
-   patch('cpu',[[x+.358,h+.228,z+.25],[x+.358,h+.228,z-.25],[x+.358,h+.005,z-.25],[x+.358,h+.005,z+.25]])
-   box(x+.217,h+.281,z,.19,.102,.195,steel)
-   const padding=new T.Quaternion().setFromAxisAngle(new V(0,0,1),.61)
-   batch(cube,ink,x+.319,h+.398,z,.055,.178,.308,padding)
-   patch(h>.5?'top':'bottom',[[x+.301,h+.493,z+.148],[x+.301,h+.493,z-.148],[x+.403,h+.347,z-.148],[x+.403,h+.347,z+.148]])
-   for(let j=0;j<8;j++)box(x-.16+j*.051,h+.114,z-.261,.018,.113,.012,ink)
+   // Controller hardware is assembled in calibration.js
   }
  }
 
@@ -185,12 +179,12 @@ function buildSurvey(){
  box(-1.069,1.016,-2.698,.104,.052,.085,steel)
  // Printed case and fitted lid beside the rack, just inside the guarded area.
  for(let i=0;i<2;i++){
-  const a=-6.104+i*.324
-  box(a,.215,-3.137,.311,.415,.453,0xae8053)
-  box(a,.427,-3.137,.057,.011,.447,0xc79a6b)
-  box(a,.319,-2.909,.122,.072,.007,white)
+  const a=-6.72+i*.324
+  box(a,.215,-3.46,.311,.415,.453,0xae8053)
+  box(a,.427,-3.46,.057,.011,.447,0xc79a6b)
+  box(a,.319,-3.232,.122,.072,.007,white)
  }
- block(-5.942,-3.137,.642,.453)
+ block(-6.558,-3.46,.642,.453)
 
   // Rear instrument enclosure and the two-wheel unit visible behind the turner.
  box(-1.287,1.118,-7.761,1.019,2.236,.148,ink)
@@ -216,6 +210,7 @@ function buildSurvey(){
  rod([-.57,.205,-7.07],[-.57,1.427,-7.21],.037,dark)
  box(-.57,1.435,-7.21,.424,.047,.075,ink)
  block(-.57,-7.095,.697,.517)
+ workshopFrame('tripod',null,()=>{
  // Tripod parked between the compact machine and the side light curtain.
  for(let i=0;i<3;i++){
   let a=i*2.094
@@ -230,12 +225,8 @@ function buildSurvey(){
  box(.753,1.412,-5.984,.138,.096,.078,ink)
  rod([.753,1.416,-5.946],[.753,1.416,-5.881],.038,ink)
  block(.753,-5.984,.54,.522)
- // Tray and test pallet on the far roller run.
- box(-6.577,.96,-3.382,.564,.029,.556,gray)
- box(-6.58,.987,-3.382,.372,.029,.193,ink)
- for(let j=0;j<3;j++)box(-6.686+j*.103,1.011,-3.382,.086,.023,.154,j===1?orange:steel)
- box(-6.572,.963,-4.622,.569,.038,.69,0x65766d)
- for(let dz of [-.299,.298])box(-6.572,.988,-4.622+dz,.546,.012,.023,steel)
+
+ })
  for(let j=0;j<3;j++){
   box(-6.912,.098+j*.18,-.192,.367,.181,.369,yellow)
   box(-6.724,.106+j*.18,-.192,.014,.055,.208,dark)

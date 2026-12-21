@@ -55,6 +55,7 @@ function buildRelief(wire){
    rod([x,1.01,z+.085],[x,1.012,z+.085],.01,ink)
   }
  }
+ workshopFrame('island',verts,()=>{
  // True depth on the two sides of the analytics island
  for(let x of [2.606,3.654]){
   face('back',x,1.186,-3.735,.736,.43,1,0)
@@ -67,7 +68,9 @@ function buildRelief(wire){
   }
  }
  face('pcback',4.09,.964,-3.314,.187,.359,-1,0)
- face('slots',6.89,1.035,2.586,.199,.506,0,-1)
+
+ })
+ 
  workshopFrame('bench',verts,()=>{
  // Raised socket set in workshop, and separate spanner tray
  box(-.948,.94,9.548,.243,.069,.428,ink)

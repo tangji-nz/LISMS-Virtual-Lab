@@ -32,11 +32,11 @@ function detailLab(){
    if(lo<.1)for(let j of [-1,1])screw([x+i*.051,.091,z+j*.051])
   }
  }
- for(let [a,b,side] of [[-7.45,-6.23,0],[-4.29,.2,0],[-7.91,-5.56,1],[-3.84,.95,1]]){
+ for(let [a,b,side] of [[-7.45,-6.23,0],[-4.29,.2,0],[-7.91,-5.56,1],[-3.84,2.43,1]]){
   const n=Math.ceil((b-a)/1.44)
   for(let k=0;k<=n;k++){
    let t=a+(b-a)*k/n
-   upright(side?.2:t,side?t:.95,.09,2.358)
+   upright(side?.2:t,side?t:2.43,.09,2.358)
    if(side)for(let h of [.91,2.29]){
     box(.165,h,t,.014,.107,.102,steel)
     for(let j of [-1,1])screw([.158,h+.024*j,t],[-1,0,0])
@@ -44,12 +44,12 @@ function detailLab(){
   }
   for(let h of [.09,.91,2.34])for(let j of [-1,1]){
    if(side)box(.2+.025*j,h,(a+b)/2,.002,.008,b-a,ink)
-   else box((a+b)/2,h,.95+.025*j,b-a,.008,.002,ink)
+   else box((a+b)/2,h,2.43+.025*j,b-a,.008,.002,ink)
   }
  }
  // Service loop over the entrance, clamped to the header, clear of the aisle.
- wire(black,.02,[-6.164,2.08,.94],[-6.17,2.31,.94],[-6.055,2.456,.948],[-5.83,2.472,.95],[-5.39,2.436,.95],[-4.54,2.436,.95],[-4.36,2.36,.94],[-4.356,2.079,.94])
- for(let x of [-5.46,-4.99,-4.57])box(x,2.426,.95,.024,.072,.109,steel)
+ wire(black,.02,[-6.164,2.08,2.42],[-6.17,2.31,2.42],[-6.055,2.456,2.428],[-5.83,2.472,2.43],[-5.39,2.436,2.43],[-4.54,2.436,2.43],[-4.36,2.36,2.42],[-4.356,2.079,2.42])
+ for(let x of [-5.46,-4.99,-4.57])box(x,2.426,2.43,.024,.072,.109,steel)
  for(let h of [.225,.935]){
   for(let i=0;i<3;i++)wire(i===1?blue:black,.007,[-6.602,h+.136,-2.283],[-6.698,h+.272,-2.504],[-6.684,h+.121,-2.599],[-6.574,h-.043,-2.56],[-6.442,h+.033,-2.457-i*.018])
  }
@@ -214,13 +214,7 @@ function detailLab(){
  rod([-.522,1.817,-2.253],[-.522,1.876,-2.253],.019,black)
  for(let j=0;j<3;j++)wire(j===1?blue:black,.006,[-.46,1.458,-2.279],[-.504,1.213,-2.281+j*.024],[-.542,.923,-2.15],[-.429,.858,-2.066],[-.29,.818,-2.301])
  // Plug-in track, caps, cable clips and power drops.
- for(let z of [-3.1,-3.8,-4.5,-5.2,-5.9,-6.6]){
-  box(-6.224,.83,z,.042,.14,.68,steel)
-  box(-6.2,.841,z,.008,.018,.673,ink)
-  for(let j=-3;j<4;j++)screw([-6.198,.873,z+j*.082],[1,0,0],.009)
-  for(let j of [-1,1])box(-6.233,.442,z+j*.28,.018,.692,.039,alu)
- }
- for(let [x,z,len] of [[-5.72,-2.53,2.75],[-2.728,-5.982,1.46]]){
+ for(let [x,z,len] of [[-5.72,-3.98,2.75],[-2.728,-5.982,1.46]]){
   box(x,.014,z,len,.028,.153,steel)
   box(x,.03,z,len,.005,.085,yellow)
   for(let j=.052;j<len-.04;j+=.155)box(x-len/2+j,.034,z,.072,.004,.092,black,.49)
@@ -373,14 +367,14 @@ function detailLab(){
  box(9.522,.855,-1.366,.42,.151,.318,steel)
  box(9.306,.862,-1.366,.019,.123,.292,ink)
  for(let i=0;i<4;i++)rod([9.302,.867,-1.468+i*.067],[9.266,.867,-1.468+i*.067],.018,i===1?red:white)
- for(let [x,h,z] of [[8.894,.78,-.917],[3.478,.78,-2.262]]){
+ for(let [x,h,z] of [[8.894,.78,-.917],[5.378,.78,-3.958]]){
   for(let j=0;j<3;j++)box(x+j*.009,h+.003+j*.002,z,.168,.002,.217,j===2?white:alu,.09*j)
   for(let j=0;j<5;j++)box(x+.021,h+.009,z-.078+j*.017,.091,.001,.003,steel,.18)
   rod([x-.071,h+.015,z+.052],[x+.088,h+.015,z+.094],.005,blue)
  }
  box(-1.737,1.011,-2.219,.064,.038,.104,black)
  buildAreas(wire);buildRelief(wire)
- addWindowTools(wire)
+ addWindowTools(wire);calibrateLab(wire,screw)
  // Merge tube meshes using vertex colours. Keep segment bounds available for offline baking.
  const tubes=scene.children.filter(o=>o.geometry?.isTubeGeometry||o.geometry?.type==='TubeGeometry')
  const pos=[],norm=[],rgb=[],idx=[],bounds=[]
