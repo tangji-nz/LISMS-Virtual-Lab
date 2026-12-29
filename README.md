@@ -8,7 +8,7 @@ Explore the lab in 3D and compare your view with **12 real 360° photographs**. 
 
 ## Desktop
 
-[![Two ABB robots, KUKA and Franka working together around the conveyor. Open the virtual lab.](assets/guide/desktop-view.gif)](https://tangji-nz.github.io/LISMS-Virtual-Lab/)
+[![Two ABB robots, KUKA and Franka working together around the conveyor. Open the virtual lab.](assets/guide/desktop-view.gif?v=2)](https://tangji-nz.github.io/LISMS-Virtual-Lab/)
 
 *Four-arm overview · 2× replay*
 
@@ -19,7 +19,7 @@ Explore the lab in 3D and compare your view with **12 real 360° photographs**. 
 ## Phone in portrait mode
 
 <p align="center">
-  <img src="assets/guide/portrait-view.gif" width="532" alt="Left phone walking along the conveyor. Right phone following a hub from KUKA to Franka.">
+  <img src="assets/guide/portrait-view.gif?v=2" width="578" alt="Left phone moving alongside the conveyor. Right phone following KUKA as it sorts a hub.">
 </p>
 
 **Free walk** — Hold your phone upright. Use the joystick at the bottom left to move and swipe across the scene to look around. Tap **Floor plan** to pick a camera or **360° view** to see the photograph.
