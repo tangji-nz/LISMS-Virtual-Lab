@@ -8,7 +8,9 @@ Explore the lab in 3D and compare your view with **12 real 360° photographs**. 
 
 ## Desktop
 
-[![A desktop monitor showing the Smart Manufacturing Cell, floor plan and 360° preview. Open the virtual lab.](assets/guide/desktop-view.webp)](https://tangji-nz.github.io/LISMS-Virtual-Lab/)
+[![Two ABB robots, KUKA and Franka working together around the conveyor. Open the virtual lab.](assets/guide/desktop-view.gif)](https://tangji-nz.github.io/LISMS-Virtual-Lab/)
+
+*Four-arm overview · 2× replay*
 
 - **Move around** with **WASD** or the arrow keys. Drag to look around, or press **L** for free look and **Esc** to release the mouse.
 - **Compare views** by opening **Floor plan** (**M**) and choosing a camera. Press **V** to switch between the model and the photograph while facing the same direction.
@@ -16,7 +18,9 @@ Explore the lab in 3D and compare your view with **12 real 360° photographs**. 
 
 ## Phone in portrait mode
 
-![Two phones showing Free walk with a joystick on the left and Auto follow with KUKA and playback controls on the right](assets/guide/portrait-view.webp)
+<p align="center">
+  <img src="assets/guide/portrait-view.gif" width="532" alt="Left phone walking along the conveyor. Right phone following a hub from KUKA to Franka.">
+</p>
 
 **Free walk** — Hold your phone upright. Use the joystick at the bottom left to move and swipe across the scene to look around. Tap **Floor plan** to pick a camera or **360° view** to see the photograph.
 
