@@ -1,29 +1,30 @@
 # LISMS Virtual Lab
 
-[**Enter the lab**](https://tangji-nz.github.io/LISMS-Virtual-Lab/) · [Follow a part](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1) · [Watch all four robots](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&view=cell)
+**[Open LISMS Virtual Lab →](https://tangji-nz.github.io/LISMS-Virtual-Lab/)**
 
-Walk through the lab in 3D and compare the model with **12 panoramic photographs** of the real space. The production line runs as you explore. Two ABB arms load and check each hub, KUKA sorts it, and Franka fits a plug. After four hubs, the robots remove the plugs and return the parts for the next cycle.
+[Follow a part](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1) · [Watch all four robots](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&view=cell)
+
+Explore the lab in 3D and compare your view with **12 real 360° photographs**. The production line runs as you walk. Two ABB robots load and inspect each hub, KUKA sorts it, and Franka fits a plug.
 
 ## Desktop
 
-![Desktop view of the Smart Manufacturing Cell with the serpentine conveyor, floor plan, keyboard shortcuts and 360° camera preview](assets/guide/desktop.jpg)
+[![A desktop monitor showing the Smart Manufacturing Cell, floor plan and 360° preview. Open the virtual lab.](assets/guide/desktop-view.webp)](https://tangji-nz.github.io/LISMS-Virtual-Lab/)
 
-- **Walk and look around.** Use **WASD** or the **arrow keys** to move. Drag to turn, or press **L** for free look and **Esc** to release the mouse.
-- **Compare with the real lab.** Open **Floor plan** at the lower left or press **M** to choose a camera. Click **360° view** at the lower right or press **V** to switch between the model and the photograph, keeping the same viewing direction.
-- **Follow production.** Click **Auto follow** or press **P** to switch between walking and the moving camera. Press **Space** to pause or resume the line.
+- **Move around** with **WASD** or the arrow keys. Drag to look around, or press **L** for free look and **Esc** to release the mouse.
+- **Compare views** by opening **Floor plan** (**M**) and choosing a camera. Press **V** to switch between the model and the photograph while facing the same direction.
+- **Follow a part** with **P**. Press **Space** to pause or resume production, and **P** again to return to walking.
 
-## Phone · Portrait mode
+## Phone in portrait mode
 
-Hold your phone upright. Start in **Free walk**, then tap **Auto follow** near the top to watch a part move between stations.
+![Two phones showing Free walk with a joystick on the left and Auto follow with KUKA and playback controls on the right](assets/guide/portrait-view.webp)
 
-| Free walk | Auto follow |
-| :---: | :---: |
-| <img src="assets/guide/walk.jpg" width="280" alt="Portrait view of the conveyor with a joystick on the left and a 360° preview on the right"> | <img src="assets/guide/follow.jpg" width="280" alt="Portrait close-up of KUKA sorting a hub, with robot selectors and playback controls below"> |
+**Free walk** — Hold your phone upright. Use the joystick at the bottom left to move and swipe across the scene to look around. Tap **Floor plan** to pick a camera or **360° view** to see the photograph.
 
-- **Free walk.** Move with the lower-left joystick and swipe across the scene to look around. Tap **Floor plan** to jump to a camera or **360° view** to see its photograph.
-- **Auto follow.** Tap a robot name for a close-up or **Overview** for the whole cell. Drag the timeline to replay a handoff. Tap **Free walk** to explore again.
+**Auto follow** — Tap **Auto follow** at the top, then select a robot for a close-up or **Overview** for the entire cell. Drag the timeline to replay a handoff. Tap **Free walk** to explore again.
 
-Use a browser with WebGL 2 enabled. The production cycle is a simulation. It does not control the physical robots.
+---
+
+Use a browser with WebGL 2 enabled. The production cycle is a simulation and does not control the physical robots.
 
 <details>
 <summary>Credits and licenses</summary>
