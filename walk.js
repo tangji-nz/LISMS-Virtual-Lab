@@ -171,7 +171,7 @@ $('action').onclick=()=>{
  const details=!near[5]?'':cn?'<p>'+specs[near[5]]+'</p>':'<img class="device" src="assets/'+near[5]+'.png" alt="'+near[2]+'">'
  show(equipmentName(near),'<p>'+near[cn?4:3]+'</p>'+details)
 }
-function clear(){keys={};drag=null;joy=[0,0];$('stick').firstChild.style.transform=''}
+function clear(){keys={};drag=null;restStick()}
 // Prefer true relative movement. Embedded browsers may decline Pointer Lock.
 // In that case keep the cursor hidden and integrate edge motion even at rest.
 let wantsLook=false,lookRequest=0,edgeX=0,edgeY=0,lastPointer=null
@@ -266,9 +266,29 @@ world.onpointermove=e=>{
 }
 world.onlostpointercapture=()=>drag=null
 let stick=$('stick')
-stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);stick.onpointermove(e)}
-stick.onpointermove=e=>{if(!stick.hasPointerCapture(e.pointerId))return;let r=stick.getBoundingClientRect(),x=e.clientX-r.left-53,y=e.clientY-r.top-53,d=Math.max(34,Math.hypot(x,y));joy=[x/d,y/d];stick.firstChild.style.transform='translate('+joy[0]*34+'px,'+joy[1]*34+'px)'}
-stick.onlostpointercapture=()=>{joy=[0,0];stick.firstChild.style.transform=''}
+// Convert screen pixels to the pad's local frame, including landscape scaling.
+// Ignore small centre movements when a thumb first settles on the pad.
+let stickPointer=null
+function steer(e){
+ if(stickPointer!==e.pointerId)return
+ const r=stick.getBoundingClientRect()
+ if(!r.width||!r.height)return
+ const dx=((e.clientX-r.left)/r.width-.5)*stick.offsetWidth
+ const dz=((e.clientY-r.top)/r.height-.5)*stick.offsetHeight
+ const len=Math.hypot(dx,dz),gain=len<=4?0:Math.min(1,(len-4)/30)/len
+ joy=[dx*gain,dz*gain]
+ stick.firstChild.style.transform='translate('+joy[0]*34+'px,'+joy[1]*34+'px)'
+}
+function restStick(){
+ stickPointer=null;joy=[0,0];stick.firstChild.style.transform=''
+}
+stick.onpointerdown=e=>{
+ if(stickPointer!==null)return
+ stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)
+}
+stick.onpointermove=steer
+stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===stickPointer)restStick()}
+window.addEventListener('resize',restStick)
 let ctx=$('map').getContext('2d')
 function map(){
  let a=ctx;a.setTransform(19.5,0,0,19.5,112,142);a.fillStyle='#e9eff2';a.fillRect(-10,-9,28,20)
