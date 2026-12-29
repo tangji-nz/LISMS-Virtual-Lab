@@ -43,7 +43,7 @@ function buildSurfaces(){
 }
 function pane(x,y,z,w,h,d){
  const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:0xbcb49d,opacity:.45,transparent:true,depthWrite:false,roughness:.075,metalness:.87,envMapIntensity:1.55}))
- m.position.set(x,y,z);m.userData.observation=Math.min(w,d)<.06;scene.add(m)
+ m.position.set(x,y,z);m.material.userData.film=(x===2.864&&w<d)?1:Math.abs(x+.401)<.002?.55:0;m.userData.observation=Math.min(w,d)<.06;scene.add(m)
 }
 function officeChair(x,z,yaw=0){
  const loc=(a,b)=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),z+b*Math.cos(yaw)-a*Math.sin(yaw)]
@@ -205,17 +205,7 @@ function addWorktopDetails(){
  for(let j=0;j<4;j++)spool(-.71,.91,6.552+.172*j,.073,[yellow,blue,teal,orange][j])
 
  })
- workshopFrame('frontBins',null,()=>{
- for(let i=0;i<3;i++){
-  let x=-2.427+i*.374
-  for(let j=0;j<3;j++)tote(x,.13+j*.329,.53,.341,.42,yellow)
- }
- for(let j=0;j<3;j++)box(-2.053,.103+j*.329,.53,1.168,.05,.465,steel)
- for(let x of [-2.606,-1.5])for(let z of [.338,.726])box(x,.466,z,.036,.92,.036,steel)
- block(-2.053,.521,1.169,.47)
- for(let x of [-2.606,-1.5])for(let z of [.338,.726])rod([x-.02,.048,z],[x+.02,.048,z],.046,ink)
- for(let j=0;j<3;j++)box(-2.053,.308+j*.329,.32,1.151,.045,.037,steel)
- })
+ // Open bin rack, socket case and test leads are modelled together in instruments.js.
  workshopFrame('kiosk',null,()=>{
  // Yellow mobile units visible beyond the assembly station.
  for(let z of [-2.443,-1.64]){

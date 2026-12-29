@@ -112,7 +112,7 @@ const Cycle=(()=>{
   return t=>{
    const green=0x5df1ac,off=0x324149
    const u=t%period
-   pilot.setHex(u>=1.085&&u<6.71?green:off)
+   pilot.setHex(t<items.length*period&&u>=1.085&&u<6.71?green:off)
    const loaded=items.some(h=>h.userData.owner==='return')
    for(let k of gates[0])k.setHex(loaded&&u>=6.92&&u<=8.15?green:off)
    for(let k of gates[1])k.setHex(t>period&&u>=1.93&&u<3.45?green:off)

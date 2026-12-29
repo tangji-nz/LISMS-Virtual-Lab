@@ -189,7 +189,7 @@ function buildAreas(wire){
  workshopFrame('front',verts,()=>{
  // Relocated printer: preserve the aisle and use the same footprint for collision and map.
  const X=.739,Z=1.502
- block(X,Z,.863,.813);shadow(X,Z,1.68,1.63)
+ block(X,Z,.863,1.223);shadow(X,Z,1.68,1.63)
  box(X,.448,Z,.839,.682,1.216,yellow)
  box(X,.789,Z,.861,.036,1.241,ink)
  box(X,.813,Z,.86,.018,1.241,yellow)

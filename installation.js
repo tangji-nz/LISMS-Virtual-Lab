@@ -58,6 +58,7 @@ function guard(){
  // Clear access from 01 to the assembly bench. Only the SICK column stands here.
  upright(1.461,-.801,0,1.997,.05)
  curtain(1.513,-.801,true,false)
+ curtain(1.518,1.069,false,false)
  for(let x of [-.764,.404])curtain(x,1.109,false,true)
  for(let z of [-4.616,-3.546])curtain(3.605,z,true,false)
  box(3.588,2.062,-4.081,.061,.045,1.199,steel)
@@ -225,11 +226,7 @@ function furnishings(){
  }
 
  for(let x of [6.35,7.52])box(x,.351,-3.792,.234,.62,.422,0x34363b)
- for(let z of [-2.12,-1.78]){
-  box(3.655,1.453,z,.052,.568,.31,0x99663d)
-  for(let j of [-1,1])box(3.699,1.453+.137*j,z,.083,.092,.314,steel)
-  for(let j of [-1,0,1])wire(j?ink:orange,.005,[3.743,1.314,z+.078*j],[3.786,1.263,z+.092*j],[3.873,.879,z+.091*j],[3.804,.793,z+.124*j])
- }
+ // Reverse of the wired training panel is part of the same assembly as its front.
  // Vertical mill below the workshop window and wheeled dust extractor.
  desk(6.147,3.892,1.817)
  box(7.289,.444,3.913,.413,.862,.782,ink);block(7.289,3.913,.422,.79)

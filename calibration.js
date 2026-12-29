@@ -64,14 +64,10 @@ function calibrateLab(wire,screw){
  plane(-3.128,1.154,2.926,.447,.39,triangle,-.72,0,true)
  })
  workshopFrame('station',null,()=>{
- // Workbench and test instruments against the enclosure.
- bench(.796,-2.365,1.03,2.539)
- for(let z of [-2.98,-1.893]){
-  pc(.774,z,.78,Math.PI/2)
-  officeChair(1.73,z,Math.PI/2+(z<-2?.146:-.125))
-  wire(ink,.007,[.71,1.1,z],[.615,.8,z+.244],[.538,.597,z+.346],[.692,.211,z+.405],[.809,.038,z+.212])
- }
- for(let j=0;j<2;j++)tote(.891,.178*j,-1.576,.55,.557,steel)
+ // The training workstation is flanked by the printer at the aisle end.
+ bench(.796,-2.215,1.03,2.839)
+ for(const z of [-2.98,-1.893])officeChair(1.73,z,Math.PI/2+(z<-2?.146:-.125))
+ for(let j=0;j<2;j++)tote(.891,.178*j,-1.332,.55,.557,steel)
  for(let j=0;j<4;j++){
   const z=-2.806+j*.181
   box(.669,.287,z,.417,.571,.17,ink)

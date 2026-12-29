@@ -1,17 +1,32 @@
 // Small face rectifications share one atlas. These are local surfaces on
 // individual objects, so desks, tools and shelves still have real parallax.
-function evidence(){
+function photoBatch(source,size){
  const texels=[],points=[]
- const graphite=0x25262a,light=0xc4cbce,steel2=0x777f83,smoke=0x413e40
  function piece(id,x,y,z,w,h,a=0,flat=false,crop=[0,0,1,1]){
-  const [X,Y,W,H]=microAtlas.uv[id],[l,t,r,b]=crop
+  const [X,Y,W,H]=source.uv[id],[l,t,r,b]=crop
   for(let j of [0,3,1,1,3,2]){
    let u=j===1||j===2,v=j>=2,dx=(u?.5:-.5)*w,dy=(v?-.5:.5)*h
    points.push(x+Math.cos(a)*dx-(flat?Math.sin(a)*dy:0),y+(flat?0:dy),z-Math.sin(a)*dx-(flat?Math.cos(a)*dy:0))
-   texels.push((X+1+(u?r:l)*(W-2))/2048,1-(Y+1+(v?b:t)*(H-2))/2048)
+   texels.push((X+1+(u?r:l)*(W-2))/size,1-(Y+1+(v?b:t)*(H-2))/size)
   }
  }
  const top=(id,x,y,z,w,d,a=0)=>piece(id,x,y,z,w,d,a,true)
+ function commit(){
+  const atlas=new T.TextureLoader().load(source.url)
+   atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=8
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+   g.setAttribute('uv',new T.Float32BufferAttribute(texels,2))
+   g.computeVertexNormals()
+   const surfaces=new T.Mesh(g,new T.MeshBasicMaterial({map:atlas,color:0xf6f4f1}))
+   surfaces.name='Photo reference details'
+   scene.add(surfaces)
+ }
+ return {piece,top,points,commit}
+}
+function evidence(){
+ const {piece,top,points,commit}=photoBatch(microAtlas,2048)
+ const graphite=0x25262a,light=0xc4cbce,steel2=0x777f83,smoke=0x413e40
  const half=Math.PI/2,pi=Math.PI
  function pail(x,y,z,w,h,d,c){
   box(x,y+.006,z,w,.012,d,c)
@@ -348,14 +363,5 @@ function evidence(){
  box(2.38,.819,4.655,.132,.049,.687,0xd8d8d0)
  for(let j=0;j<5;j++)box(2.364,.862,4.381+.128*j,.068,.05,.069,ink)
 
- // Simple floor items, local materials and the texture batch.
- const atlas=new T.TextureLoader().load(microAtlas.url)
- atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=8
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(points,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(texels,2))
- g.computeVertexNormals()
- const surfaces=new T.Mesh(g,new T.MeshBasicMaterial({map:atlas,color:0xf6f4f1}))
- surfaces.name='Photo reference details'
- scene.add(surfaces)
+ commit()
 }

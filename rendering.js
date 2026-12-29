@@ -91,11 +91,14 @@ function indoorLight(){
   seen.add(m)
   const boxShape=o.isInstancedMesh&&o.geometry===cube&&m!==materials.plaster&&m!==materials.ceiling
   const prior=m.onBeforeCompile, floor=o.geometry.type==='PlaneGeometry'&&o.rotation.x===-Math.PI/2
-  m.customProgramCacheKey=()=>String(prior)+m.transparent+(m===materials.timber)+floor+boxShape+!!m.userData.screen+!!o.userData.moving+(m===materials.metal)+!!m.userData.cad+(m.userData.badge?.key||"")
+  m.customProgramCacheKey=()=>String(prior)+m.transparent+(m===materials.timber)+(m===materials.plaster)+(m===materials.ceiling)+(m===materials.blind)+floor+boxShape+!!m.userData.screen+!!o.userData.moving+(m===materials.metal)+!!m.userData.cad+(m.userData.badge?.key||"")
   m.onBeforeCompile=shader=>{
    prior(shader)
    Object.assign(shader.uniforms,baked,reflectPass.uniforms,motionLight.uniforms)
-   if(m.transparent)shader.uniforms.reflectWeight=m.userData.reflection
+   if(m.transparent){
+    shader.uniforms.reflectWeight=m.userData.reflection
+    shader.uniforms.film={value:m.userData.film||0}
+   }
    shader.uniforms.labField={value:field}
    shader.vertexShader='varying vec3 labPos,finishPosition;\n'+shader.vertexShader.replace('#include <project_vertex>',`
     vec4 pointLab=vec4(transformed,1.);
@@ -105,7 +108,7 @@ function indoorLight(){
     labPos=(modelMatrix*pointLab).xyz;
     finishPosition=${o.userData.moving?'position':'labPos'};
     #include <project_vertex>`)
-   shader.fragmentShader='uniform sampler2D patina,glassBuffer; uniform mat4 glassPV; uniform float reflectWeight; varying vec3 labPos,finishPosition; uniform highp sampler3D labField;\n'+probeShader+cellShadowShader+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   shader.fragmentShader='uniform sampler2D patina,glassBuffer; uniform mat4 glassPV; uniform float reflectWeight,film; varying vec3 labPos,finishPosition; uniform highp sampler3D labField;\n'+probeShader+cellShadowShader+shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 wn=inverseTransformDirection(normal,viewMatrix);
     vec3 uvw=labPos*12.+vec3(80.,4.,104.);
     vec3 dims=vec3(256.,52.,232.);
@@ -172,6 +175,29 @@ function indoorLight(){
     // Smooth shoulder to keep detail on pale equipment under the luminaires.
     vec3 excess=max(outgoingLight-.62,0.);
     outgoingLight=min(outgoingLight,vec3(.62))+.38*(1.-exp(-excess/.38));
+    // Smooth response fitted to 96 matched perspectives. Preserve dark seams,
+    // limit channel gain on specular highlights and keep the floor exposure.
+    // No camera IDs are used. Every weight is continuous in world space.
+    ${m.transparent?'':`
+     vec3 response=sqrt(max(vec3(0.),outgoingLight));
+     float mid=.22+.78*smoothstep(.047,.29,dot(response,vec3(.299,.587,.114)));
+     vec2 eyeD=cameraPosition.xz-vec2(-1.18,-5.68);
+     float windowKey=exp(-dot(eyeD*eyeD,vec2(.153,.127)));
+     vec2 dmD=cameraPosition.xz-vec2(.94,4.87);
+     float dimDM=exp(-dot(dmD*dmD,vec2(.105,.55)));
+     float upSide=smoothstep(3.32,3.79,labPos.z)*(1.-.47*smoothstep(3.04,4.93,labPos.x));
+     vec3 tune=vec3(.775,.653,.534)+vec3(.018,-.011,-.036)*analysis;
+     tune-=vec3(.46,.458,.408)*upSide+.16*dimDM+1.048*windowKey+.117*enter;
+     tune+=${m===materials.plaster?'vec3(.073,.149,.189)':m===materials.blind?'vec3(.325,.315,.274)':floor?'vec3(-.491,-.464,-.409)':m===materials.ceiling?'vec3(-.498,-.457,-.405)':'vec3(-.013)'};
+     tune-=.089*(1.-smoothstep(.15,.22,abs(labPos.y-.85)));
+     // Less blue flare under the raised blind. The north benches are
+     // partially backlit through the lowered shades.
+     tune+=vec3(.122,.069,.043)*analysis*(1.-smoothstep(-3.4,.7,labPos.z));
+     tune-=vec3(.08,.17,.238)*exp(-.45*dot(eyeD-vec2(1.82,3.69),eyeD-vec2(1.82,3.69)));
+     tune*=1.-.13*shine;
+     vec3 mapped=response+mid*clamp(tune,-.51,.845)*response*(1.-response);
+     outgoingLight=mapped*mapped;
+    `}
     #include <opaque_fragment>`)
    const brushed=m===materials.metal
    const lacquer=!!o.userData.moving

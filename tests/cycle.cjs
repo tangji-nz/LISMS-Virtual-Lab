@@ -82,6 +82,14 @@ for(const v of visited)assert.deepEqual(Array.from(v),expected)
 for(const t of [61,4.2,31,21.04,0,7,63,61.22,63]){
  validate(t,line.update(t))
 }
+// A fifth input pulse must not appear as the last part crosses the return.
+let pilot
+line.sim.traverse(o=>{if(o.userData.indicator&&Math.abs(o.position.x+1.76)<1e-6)pilot=o})
+assert(pilot)
+line.update(2.8)
+assert.equal(pilot.material.color.getHex(),0x5df1ac)
+line.update(56.4)
+assert.equal(pilot.material.color.getHex(),0x324149)
 assert.equal(line.update(Cycle.finish),4)
 line.enable(false)
 assert(!line.sim.visible&&line.props.visible)

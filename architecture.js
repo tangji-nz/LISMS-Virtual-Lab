@@ -113,10 +113,10 @@ function architecture(){
   if(x<0){
    box(x,1.587,-6.171,w,2.185,.018,'sky')
    const city=facade('court',x,1.821,-6.147,w-.033,1.407)
-   city.material.color.setRGB(1.94,2.16,2.38)
+   city.material.color.setRGB(1.028,1.063,1.103)
    city.material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
-    diffuseColor.rgb+=vec3(.074,.085,.13)+vec3(.192,.24,.36)*(1.-vMapUv.y);
+    diffuseColor.rgb+=vec3(.009,.014,.021)+vec3(.037,.042,.063)*(1.-vMapUv.y);
    `)}
    facade('yard',x,.822,-6.148,w-.033,.601)
    // Recess lower frame and transom.

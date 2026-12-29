@@ -47,13 +47,15 @@
 - 根据多张全景中的共同特征、竖线与地面投影估计相机位姿，以吊顶模数和已知设备尺度约束比例。参考 [COLMAP 对共用相机位姿约束的说明](https://colmap.github.io/rigs.html)。每张全景仍只提供一个实际观察点。被遮挡的背面、窗外和车间内部部分深度只能估算。
 - 独立网格保留行走时的视差。照片经透视校正后贴在设备面板、桌面和工具上。局部多视角高斯细节随 ABB、KUKA 和 Franka 的各个连杆变换，运动时降低混合权重。窗边第二台 ABB 的型号仍未确认，外形使用同系列替代网格。
 - 参考 [Three.js 金属度与粗糙度材质](https://threejs.org/docs/pages/MeshStandardMaterial.html) 和 [按粗糙度过滤的环境光](https://threejs.org/docs/pages/PMREMGenerator.html)，组合实景地面纹理、四轮离线间接光照、桌面与地坪遮蔽、12 个区域反射采样以及局部实时阴影。静态烘焙减少逐帧开销，设备移动时的间接光变化仍为近似。
+- 照明校核在每个机位按 45° 间隔取八个方向，共 96 个视角。根据照片与渲染的亮度分布调整日光、灯光及不同材质的响应，再用机位正反向的画面复核。照片的自动曝光、白平衡和局部遮挡仍会影响对照。
+- 09、10 和 12 的交叉视角用于区分接线面与操作面。工具架、接口、端子、键盘和手册取自全景中的局部图像。线束路径和零件背面按可见位置近似建模。
 - 抓取、运输和释放按 [MoveIt 的分阶段抓放思路](https://moveit.picknik.ai/main/doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor.html) 划分。这里的几何逆运动学、运动曲线和工件归属切换均由网页本地计算，浏览器无需 ROS、MoveIt 或 COLMAP。
 
 ## 维护与测试
 
-`placement.js`、`architecture.js`、`installation.js` 和 `refinements.js` 定义布局与设备细节。`mechanics.js` 读取 `models/joints.js` 中的局部关节轴、网格区间和表面遮蔽。`line.js` 与 `production.js` 共用一条时间轴。`demo.js` 控制跟拍和播放。`walk.js` 负责机位、全景和交互。
+`placement.js`、`architecture.js`、`installation.js`、`refinements.js` 和 `instruments.js` 定义布局与设备细节。`mechanics.js` 读取 `models/joints.js` 中的局部关节轴、网格区间和表面遮蔽。`line.js` 与 `production.js` 共用一条时间轴。`demo.js` 控制跟拍和播放。`walk.js` 负责机位、全景和交互。
 
-用 Node.js 运行 `node tests/cycle.cjs`，无需安装依赖。测试每 5 毫秒采样，检查关节数值、夹爪朝向、工件与载具对齐、16 次交接、四个料位和乱序拖动后的结果。浏览器还需单独验证画面、设备性能及切换全景。低性能设备可使用 [关闭局部高斯层的版本](https://tangji-nz.github.io/LISMS-Virtual-Lab/?mesh)。
+用 Node.js 运行 `node tests/cycle.cjs`，无需安装依赖。测试每 5 毫秒采样，检查关节数值、夹爪朝向、工件与载具对齐、16 次交接、四个料位、进料灯和乱序拖动后的结果。浏览器还需单独验证画面、设备性能及切换全景。低性能设备可使用 [关闭局部高斯层的版本](https://tangji-nz.github.io/LISMS-Virtual-Lab/?mesh)。
 
 GitHub Pages 从 `main` 分支根目录发布。保留 `.nojekyll`、资源、源文件和所有许可证。修改脚本后更新 `index.html` 中的资源版本号以刷新缓存。
 

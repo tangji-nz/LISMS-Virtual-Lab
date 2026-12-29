@@ -28,7 +28,7 @@ function wall(x,z,w,d){
  box(x,H/2,z,w,H,d,'plaster');box(x,.075,z,w+.02,.15,d+.02,ink);block(x,z,w,d);shadow(x,z,w+1,d+1)
 }
 
-materials.blind=surface('Fabric030',[1.3,1.3],0x88888e,.32,.08,.56)
+materials.blind=surface('Fabric030',[1.3,1.3],0xaca9ab,.28,.075,.6)
 materials.led=new T.MeshBasicMaterial({color:0x10ff8a})
 materials.sky=new T.MeshBasicMaterial({color:0xd8ecf6})
 materials.light=new T.MeshBasicMaterial({color:0xfffefa})
@@ -52,7 +52,7 @@ const screen=localizedTexture(512,288,(a,w,h,cn)=>{a.fillStyle='#0e273e';a.fillR
 const factory=Cycle.create()
 architecture()
 buildRooms();buildAnalytics();buildSurvey();buildCell();addWorktopDetails()
-guard();equipment();furnishings();detailLab();evidence()
+guard();equipment();furnishings();detailLab();evidence();instruments()
 scene.userData.fanUpdate=installFanField().userData.update
 for(let {g,c,ms,overhead} of groups.values()){
  let mat=materials[c]||(c===steel?materials.metal:typeof c==='string'?new T.MeshBasicMaterial({color:c==='sky'?0xd3ebf7:0xffffff}):new T.MeshStandardMaterial({color:c,roughness:c===ink?.33:.38,metalness:c===ink?.28:.13,envMapIntensity:.58}));

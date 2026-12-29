@@ -95,6 +95,15 @@ const glassShader=`
  float strength=clamp(.061+fres*.89+opacity*.209+.17*lamp+.143*reflectWeight,.075,.83);
  diffuseColor.a=strength;
  outgoingLight=reflected*vec3(.79,.93,.9)+vec3(.014,.025,.027);
+ // Tinted observation glass at the testbed. Clear office doors mainly
+ // transmit the scene behind them. Keep a genuine moving reflection.
+ if(film>.95){
+  diffuseColor.a=.716+.205*fres;
+  outgoingLight=.262*reflected*vec3(.69,.84,.66)+vec3(.009,.014,.006);
+ }else if(film>.1){
+  diffuseColor.a=.078+.56*fres+lamp*.16;
+  outgoingLight=reflected*vec3(.87,.96,.97)+.023;
+ }
 `
 
 

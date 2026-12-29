@@ -233,13 +233,6 @@ function buildSurvey(){
  block(.753,-5.984,.54,.522)
 
  })
- workshopFrame('racks',verts,()=>{
- for(let j=0;j<3;j++){
-  box(-6.912,.098+j*.18,-.192,.367,.181,.369,yellow)
-  box(-6.724,.106+j*.18,-.192,.014,.055,.208,dark)
- }
- block(-6.912,-.192,.375,.373)
- })
  const map=new T.TextureLoader().load(survey.image)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
  const g=new T.BufferGeometry()
