@@ -34,12 +34,13 @@ function guard(){
    }
   }
  }
- function curtain(x,z,side,split){
+ function curtain(x,z,side,split,px,pz){
   for(let [b,t] of (split?[[.141,.827],[1.039,1.906]]:[[.38,1.764]])){
    const h=t-b,y=(b+t)/2
    box(x,y,z,.056,h,.052,0xffbf0c)
    for(let f of [-1,1])box(x+(side?0:.025*f),y,z+(side?.025*f:0),side?.057:.01,h,side?.011:.057,dark)
    for(let v of [b,t]){
+    box((x+px)/2,v+.058*(v===b?1:-1),(z+pz)/2,Math.abs(px-x)+.028,.022,Math.abs(pz-z)+.028,steel)
     box(x,v,z,.072,.043,.074,dark)
     box(x,v+.058*(v===b?1:-1),z,side?.098:.064,.023,side?.064:.098,steel)
    }
@@ -50,22 +51,26 @@ function guard(){
    }
   }
   block(x,z,.062,.065)
-  wire(ink,.007,[x,.149,z],[x+.021,.08,z+.057],[x-.067,.108,z+.064],[x-.052,.611,z+.048])
+  const b=split?.141:.38
+  rod([x,b-.018,z],[x,b-.05,z],.012,ink)
+  wire(ink,.006,[x,b-.048,z],[x,b-.079,z],[x-.056,split?.057:.207,z],[px-.047,split?.133:.18,pz],[px,.164,pz])
+  if(split)wire(ink,.006,[x,.815,z],[px-.048,.87,pz],[px-.052,.996,pz],[x,1.024,z])
  }
  barrier([-1.944,-.809,.453,1.553,2.613,3.603],1.109,false,[1,3,4,5])
  barrier([-6.085,-5.298,-4.666],3.603,true,[1,2])
  barrier([-3.496,-2.457,-1.324,-.112,1.109],3.603,true,[1,2,3,4])
  // Clear access from 01 to the assembly bench. Only the SICK column stands here.
  upright(1.461,-.801,0,1.997,.05)
- curtain(1.513,-.801,true,false)
- curtain(1.518,1.069,false,false)
- for(let x of [-.764,.404])curtain(x,1.109,false,true)
- for(let z of [-4.616,-3.546])curtain(3.605,z,true,false)
+ curtain(1.513,-.801,true,false,1.461,-.801)
+ curtain(1.518,1.069,false,false,1.553,1.109)
+ for(let x of [-.764,.404])curtain(x,1.109,false,true,x<0?-.809:.453,1.109)
+ for(let z of [-4.616,-3.546])curtain(3.605,z,true,false,3.603,z< -4?-4.666:-3.496)
+ for(const z of [-4.666,-3.496])box(3.603,2.031,z,.06,.045,.057,steel)
  box(3.588,2.062,-4.081,.061,.045,1.199,steel)
  stripe(-.179,1.111,1.17);stripe(3.597,-4.079,1.035,Math.PI/2)
  for(let z of [.072,.108])box(.826,2.101,1.052+z,5.51,.042,.013,0x70797e)
  for(let i=0;i<175;i++)box(-1.912+.031*i,2.085,1.143,.006,.063,.053,steel)
- for(let j=0;j<2;j++)wire(j?0x3c3931:ink,.012,[-.837,.816,1.098],[-.889,1.878,1.107],[-.755,2.065,1.104+j*.037],[1.813,2.078,1.098+j*.032],[3.46,2.088,1.097],[3.622,2.068,.45],[3.627,2.07,-3.494])
+ for(let j=0;j<2;j++)wire(j?0x3c3931:ink,.012,[-.809,.84,1.109],[-.889,1.878,1.107],[-.755,2.065,1.104+j*.037],[1.813,2.078,1.098+j*.032],[3.46,2.088,1.097],[3.622,2.068,.45],[3.603,2.02,-3.496])
  // Posts and supply conduits seen in front of the blind and west wall.
  for(let [x,z] of [[3.619,-3.14],[3.623,.278],[7.92,1.677]]){
   box(x,1.535,z,.093,3.07,.103,white);block(x,z,.102,.11)

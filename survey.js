@@ -29,7 +29,10 @@ function buildSurvey(){
  patch('base',[[L,B,baseZ],[R,B,baseZ],[R,Y,baseZ],[L,Y,baseZ]])
  box(mid,B-.012,depth(B)-.052,R-L,.056,.116,pale)
  box(mid,.247,baseZ+.014,.737,.015,.042,steel)
- box(mid,(H+B)/2,(back+Z-.075)/2,R-L,H-B,Z-.075-back,pale)
+ // Leave the machining compartment open behind the inclined door.
+ const rear=Z-.51
+ for(const [l,r,z] of [[L,U,Z-.075],[U,M,rear],[M,R,Z-.075]])
+  box((l+r)/2,(H+B)/2,(back+z)/2,r-l,H-B,z-back,pale)
  box(mid,H-.015,(back+Z)/2,R-L,.03,Z-back,pale)
  for(let [l,r,off] of [[L,U,0],[M,R,step]]){
   slab(l,r,H,B,off,.202,pale)
@@ -47,20 +50,56 @@ function buildSurvey(){
  front('door',U,a,doorT,B,.004,[0,0,.103,1])
  front('door',a,M,doorT,top,.004,[.103,0,1,.078])
  front('door',a,M,bot,B,.004,[.103,.672,1,1])
- const windowMesh=new T.Mesh(new T.BoxGeometry(M-a,(top-bot)*Math.hypot(1,slope),.01),new T.MeshStandardMaterial({color:0x38434b,transparent:true,opacity:.63,roughness:.13}))
+ const windowMesh=new T.Mesh(new T.BoxGeometry(M-a,(top-bot)*Math.hypot(1,slope),.01),new T.MeshStandardMaterial({color:0x182025,transparent:true,opacity:.5,roughness:.13}))
  windowMesh.position.set((a+M)*.5,(top+bot)*.5,depth((top+bot)*.5,-.017))
  windowMesh.rotation.x=-Math.atan(slope);scene.add(windowMesh)
- box((a+M)/2,1.36,Z-.054,M-a,.713,.025,dark)
- for(let x of [a+.016,M-.01])slab(x-.012,x+.012,top,bot,-.008,.035,ink)
- for(let j=0;j<5;j++){
-  let x=M-.015-j*.046
-  rod([x,1.394,-6.582],[x-.048,1.394,-6.582],[.127,.13,.105,.089,.047][j],j%2?gray:steel)
+ windowMesh.material.depthWrite=false
+ windowMesh.name='TURN 155 · safety glazing'
+ const W=M-a,C=(a+M)*.5
+ // Rubber seals and returns close the perimeter, even at grazing angles.
+ for(const x of [a+.009,M-.009])slab(x-.01,x+.01,top,bot,-.004,.058,ink)
+ for(const y of [top-.009,bot+.009])slab(a,M,y+.01,y-.01,-.004,.058,ink)
+ for(const x of [a-.014,M+.014])
+  box(x,1.341,-6.965,.028,.88,.504,0x565858)
+ box(C,1.354,rear+.009,W,.845,.018,0x474744)
+ box(C,1.718,-6.965,W,.041,.504,dark)
+ box(C,1.094,-6.902,W,.05,.596,0x424341)
+ // A single three-jaw chuck recessed behind the glass. The rear hub
+ // seats in the right cheek and the bar is clamped between the jaws.
+ const axis=-6.916,height=1.397
+ const shaft=(u,v,r,c)=>rod([M-u,height,axis],[M-v,height,axis],r,c)
+ shaft(-.015,.041,.145,dark)
+ shaft(.04,.143,.127,steel)
+ shaft(.075,.083,.129,gray)
+ shaft(.142,.157,.116,gray)
+ shaft(.156,.16,.055,ink)
+ shaft(.149,.371,.027,steel)
+ for(let i=0;i<3;i++){
+  const ang=i*2*Math.PI/3
+  const radial=(u,r)=>[M-u,height+r*Math.cos(ang),axis+r*Math.sin(ang)]
+  const rotation=new T.Quaternion().setFromAxisAngle(new V(1,0,0),ang)
+  for(const [d,r,w,h,c] of [[.164,.074,.023,.08,dark],[.189,.05,.031,.046,steel],[.178,.09,.008,.034,gray]])
+   batch(cube,c,...radial(d,r),w,h,.033,rotation)
+  rod(radial(.182,.09),radial(.186,.09),.006,ink)
+  const y=height+.089*Math.cos(ang+1.047),z=axis+.089*Math.sin(ang+1.047)
+  screw([M-.157,y,z],[-1,0,0],.006)
  }
- for(let j=0;j<3;j++){
-  let t=j*2.094
-  box(M-.18,1.394+.073*Math.cos(t),-6.582+.073*Math.sin(t),.054,.038,.037,steel)
+ // Carriage, cross-slide and leadscrew share the spindle depth datum.
+ const tool=a+.109
+ for(const z of [axis-.085,axis+.085]){
+  box(C,1.144,z,W,.057,.045,gray)
+  box(C,1.175,z,W,.009,.032,steel)
  }
- box(a+.103,1.211,-6.6,.166,.128,.173,ink)
+ rod([a,1.149,axis+.156],[M,1.149,axis+.156],.014,steel)
+ for(let j=0;j<32;j++){
+  const x=a+.009+j*.017
+  rod([x,1.149,axis+.156],[x+.005,1.149,axis+.156],.015,ink)
+ }
+ box(tool,1.208,axis+.052,.166,.06,.272,0x45484c)
+ box(tool,1.247,axis+.061,.144,.018,.192,steel)
+ box(tool,1.29,axis+.053,.098,.082,.109,dark)
+ box(tool+.041,1.324,axis+.027,.138,.018,.023,steel)
+ for(let x of [tool-.032,tool+.032])for(let z of [axis+.019,axis+.086])screw([x,1.332,z])
  const x0=M+.028,x1=R-.031,t=H-.137,b=B+.329
  slab(x0,x1,t,b,step+.021,.024,gray)
  front('panel',x0,x1,t,b,step+.025)
@@ -85,10 +124,6 @@ function buildSurvey(){
   const dx=.012,dy=.011
   slab(x-dx,x+dx,h+dy,h-dy,step+.03,.008,gray)
   front('panel',x-dx,x+dx,h+dy,h-dy,step+.032,[u-.018,v-.018,u+.018,v+.018])
- }
- for(let i=0;i<3;i++){
-  const angle=i*2.094
-  box(M-.226,1.394+.052*Math.cos(angle),-6.582+.052*Math.sin(angle),.052,.018,.025,ink)
  }
  })
  workshopFrame('racks',verts,()=>{
@@ -157,19 +192,41 @@ function buildSurvey(){
  box(-1.273,.998,-2.225,.192,.005,.286,0xf5f6f3,.26)
  rod([-1.307,1.006,-2.308],[-1.208,1.006,-2.186],.006,0x485069)
  })
- workshopFrame('control',verts,()=>{
- // Teach pendant and stop station on the fixed post adjacent to the open gate.
- box(.338,1.24,-4.976,.094,.321,.238,ink)
- box(.265,1.23,-4.976,.059,.228,.054,steel)
- box(.222,1.137,-5.25,.056,.053,.59,steel)
- box(.216,1.147,-4.976,.071,2.314,.066,steel)
- patch('kuka',[[.388,1.358,-4.87],[.388,1.358,-5.082],[.388,1.106,-5.082],[.388,1.106,-4.87]])
- box(.251,2.312,-4.91,.071,.049,1.324,steel)
- // The post sits on the aisle edge, leaving the southern half of the side opening clear.
- block(.255,-4.976,.166,.151)
- box(.267,1.186,-5.22,.025,.166,.153,white)
- patch('ear',[[.283,1.266,-5.148],[.283,1.266,-5.294],[.283,1.105,-5.294],[.283,1.105,-5.148]])
+ // Camera 09/10: pendant on the assembly side of the near gate post.
+ // The fence is at x=3.603. Keep the opening between both curtains clear.
+ const padZ=-3.278
+ box(3.65,1.106,padZ,.047,.192,.106,ink)
+ box(3.638,1.106,-3.386,.042,.06,.237,steel)
+ box(3.699,1.098,padZ,.071,.072,.058,ink)
+ rod([3.721,1.105,padZ-.062],[3.721,1.105,padZ+.062],.036,steel)
+ for(const sign of [-1,1]){
+  screw([3.674,1.106+sign*.068,padZ],[1,0,0],.008)
+  box(3.759,.931,padZ+sign*.071,.128,.026,.039,ink)
+  box(3.818,.949,padZ+sign*.071,.014,.047,.039,ink)
+ }
+ for(const h of [1.105,1.219])box(3.631,h,-3.482,.057,.015,.045,steel)
+ rod([3.622,.934,-3.141],[3.655,.934,-3.141],.015,black)
+ // Keep shell and panel texture together in cradle coordinates.
+ const padFrame=[0,0,3.763,padZ,1,1,1,0,1.097]
+ workshopFrame(padFrame,verts,()=>{
+  box(0,0,0,.081,.31,.236,ink)
+  box(-.044,-.013,0,.017,.239,.176,black)
+  box(.041,0,0,.009,.291,.223,black)
+  patch('kuka',[[.046,.135,.108],[.046,.135,-.108],[.046,-.135,-.108],[.046,-.135,.108]])
+  for(const d of [-1,1]){
+   box(.006,-.032,d*.116,.073,.217,.014,black)
+   box(.019,-.145,d*.085,.058,.025,.066,dark)
+   box(.018,.146,d*.086,.056,.022,.065,dark)
+  }
+  rod([.005,.15,-.058],[.005,.164,-.058],.027,yellow)
+  rod([.005,.164,-.058],[.005,.186,-.058],.021,red)
+  rod([0,-.15,.033],[0,-.181,.033],.013,black)
  })
+ wire(black,.006,[3.763,.918,padZ+.033],[3.76,.847,-3.225],[3.707,.787,-3.192],[3.675,.843,-3.139],[3.651,.934,-3.141])
+ block(3.723,padZ,.207,.254)
+ // Safety sign clipped to the post immediately beside the pendant.
+ box(3.652,1.16,-3.45,.023,.166,.102,white)
+ patch('ear',[[3.665,1.24,-3.4],[3.665,1.24,-3.5],[3.665,1.08,-3.5],[3.665,1.08,-3.4]])
  workshopFrame('kiosk',verts,()=>{
  // The upper instrument and yellow mobile cabinet seen across the assembly station.
  const x=-.479,z=-1.64

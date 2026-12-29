@@ -87,23 +87,6 @@ function buildRelief(wire){
  }
 
  })
- workshopFrame('cnc',verts,()=>{
- // CNC interior seen through the tinted window, spindle, bed, lead screw and cross-slide
- face('metal',-2.22,1.351,-6.742,.514,.396,1,0)
- for(let z of [-6.663,-6.555]){
-  box(-2.221,1.171,z,.482,.039,.033,steel)
-  box(-2.221,1.194,z,.482,.01,.019,ink)
- }
- rod([-2.423,1.219,-6.537],[-1.997,1.219,-6.537],.013,steel)
- for(let j=0;j<25;j++){
-  let x=-2.391+.015*j
-  rod([x,1.219,-6.537],[x+.005,1.219,-6.537],.015,ink)
- }
- rod([-2.335,1.394,-6.582],[-2.123,1.394,-6.582],.028,steel)
- for(let x of [-2.394,-2.289])for(let z of [-6.653,-6.57])
-  rod([x,1.272,z],[x,1.293,z],.011,steel)
-
- })
  const map=new T.TextureLoader().load(relief.image)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
  const g=new T.BufferGeometry()

@@ -182,14 +182,6 @@ function detailLab(){
  }
 
  })
- workshopFrame('control',null,()=>{
- // Terminal rails and cable loop by the side gate, with a small operator keypad.
- box(.22,1.19,-3.786,.146,.428,.263,ink)
- box(.299,1.234,-3.786,.024,.194,.214,black)
- for(let j=0;j<4;j++)for(let k=0;k<3;k++)
-  box(.319,1.157+j*.047,-3.85+.061*k,.017,.029,.039,j===3&&k===2?orange:steel)
- wire(black,.01,[.226,1.013,-3.799],[.251,.84,-3.825],[.301,.654,-3.669],[.285,.781,-3.529],[.237,1.059,-3.57],[.225,1.137,-3.415])
- })
  workshopFrame('bench',null,()=>{
  workshopFrame('vise',null,()=>{
  // Vise spindle, jaws, parallel grooves, stepped base and mounting tabs.
