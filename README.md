@@ -1,8 +1,10 @@
 # LISMS Virtual Lab
 
-[进入八楼虚拟实验室](https://tangji-nz.github.io/LISMS-Virtual-Lab/) · [观看 63 秒自动分拣演示](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1)
+[自由行走](https://tangji-nz.github.io/LISMS-Virtual-Lab/) · [自动跟拍](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1) · [从满台回送开始看](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return)
 
-[Explore the lab](https://tangji-nz.github.io/LISMS-Virtual-Lab/) or [watch the sorting process](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1). Press **P** to start or exit the demo and **Space** to pause. The tour uses the photographed layout. The demo adds virtual tooling for four parts. It runs entirely in a WebGL 2 browser and has no machine interface.
+进入后产线自动运行。按 **P** 或点右上角的**自动跟拍**即可跟随当前工件。再次切换会回到原来的站位和视角，产线继续运行。按**空格**或点暂停按钮可以停住产线，走近观察后再继续。
+
+[Explore the lab](https://tangji-nz.github.io/LISMS-Virtual-Lab/) or [follow a complete cycle](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1). The cell starts automatically. **P** switches between walking and following. **Space** pauses or resumes the line. When all four rack pockets fill, KUKA loads the empty carriers. The loop keeps moving in one direction. ABB returns each part to its numbered pallet and the simulated twin belts index backwards. This is a WebGL 2 simulation with no connection to physical equipment.
 
 ## 参观与对照
 
@@ -16,12 +18,14 @@
 | M，R | 选择 12 个机位或技术员办公室，回到 01 |
 | V，B | 切换同视角 360° 照片，恢复对齐前的站位 |
 | F，G | 查看面前的设备卡，开关机械臂的多视角高斯细节 |
-| P，空格 | 进入或退出生产演示，暂停或继续 |
-| 进度条、倍速、跟随 | 定位到任意动作，选择 0.5、1、1.5 或 2 倍速度，在跟拍与自由观察间切换 |
+| P，空格 | 切换自由行走与跟拍，暂停或继续产线 |
+| 进度条、倍速、分拣、回送 | 跟拍时拖到任意动作，选择 0.5、1、1.5 或 2 倍速度，或直接切换到对应工序的起点 |
 
-全景只能从原机位观看。在其他位置按 V 会对齐到附近的机位，保留方向、俯仰和视野角。07 位于输送环内，从这里移动会先回到通道。车间门靠近时会自动打开，便于连贯地漫游。切换演示时会收起全景，退出后回到进入演示时的三维站位。
+全景只能从原机位观看。在其他位置按 V 会对齐到附近的机位，保留方向、俯仰和视野角。06 位于横移机构后方，07 位于输送环内。可点“返回通道”离开。07 也可以直接用移动键或摇杆返回。车间门靠近时会自动打开，便于连贯地漫游。实景照片保留拍摄时的原貌。查看全景时，仿真时间继续推进。进入跟拍会收起全景。跟拍时可拖动或用滚轮暂时调整视角，移动键可直接切回行走。
 
-## 自动分拣
+## 126 秒的连续循环
+
+### 前 63 秒 · 分拣
 
 每批有两件蓝色和两件橙色工件。两条线按工位节拍启停。ABB 处理下一件时，KUKA 可以同步处理上一件。以下是首件的时间，下一件间隔约 13.4 秒。
 
@@ -33,7 +37,23 @@
 | 15.39–19.88 秒 | KUKA 取件，配合滑轨将工件移至对应颜色的空料位，再松开夹爪 |
 | 19.88–22.55 秒 | 夹具抬起，机械臂与滑台复位。料位指示灯显示已落位 |
 
-**演示边界**　现场设备位置来自照片。顶升横移机构、夹具、工件、载具定位件、状态灯和双排四位分拣台为本演示设计，退出演示后会恢复照片中的陈列。这样可以保持两台主机的原有安装位置，同时解决直线输送机距 ABB 较远的问题。颜色和顺序由程序预设。动画不连接现场控制器，未模拟载荷、摩擦、传感器延迟及安全联锁。所有尺寸和轨迹只供可视化，不能用来下发作业或确认现场安全。
+### 后 63 秒 · 回送
+
+04 号空托盘在最后一次分拣后正好停在顶升工位。因此按 **04 → 03 → 02 → 01** 的顺序回送，每件都能回到原托盘。工件、分拣位和直线托盘上的编号相互对应。桌面端小地图上的蓝点和橙点表示工件的当前位置。
+
+| 回送开始后 | 04 号工件的路线 |
+| --- | --- |
+| 0–3 秒 | 分拣台满位，KUKA 沿滑轨移动，夹住 04 号工件 |
+| 3–7.16 秒 | KUKA 放到环线空载具上，松开夹爪并退出 |
+| 7.16–14.66 秒 | 载具保持原方向，沿前弯绕到 ABB，另一只空载具到达 KUKA |
+| 14.66–18.83 秒 | 空托盘顶升并横移到位，ABB 取回工件并放在定位销上 |
+| 18.83–22.73 秒 | 夹具退出，托盘横移、下降，双带反向步进。最后一件回送时多退回原来的进料距离 |
+
+两台机械臂可以交错作业。环线每轮累计运行四圈。最后一块托盘就位时，工件、夹爪、滑轨、载具和镜头均与下一轮的起点衔接。页面只用一个时钟。切换镜头不会重放或漏掉一件产品。浏览器将标签页置于后台时可停止绘制，返回后按经过的时间显示当前工序。暂停时则保留原进度。
+
+**设计取舍**　复用环线另一半和原有空托盘，通道里无需额外架设回送带。代价是同一对机械臂要承担两次搬运，分拣与回送分批执行。输送工序参考了 Dorner 的[顶升横移机构](https://www.dornerconveyors.com/wp-content/uploads/2025/10/Dorner_ERT_150_Man_1025a.pdf#page=22)和[可逆输送单元](https://www.dornerconveyors.com/wp-content/uploads/2025/10/Dorner_ERT_150_Man_1025a.pdf#page=8)。
+
+**仿真边界**　顶升横移机构、夹具、工件、载具定位件、状态灯及四位分拣台为虚拟产线增设。双带可反向运行属于仿真假设，尚未核实现场设备是否支持。颜色和顺序由程序预设。动画不连接现场控制器，未模拟载荷、摩擦、传感器延迟及安全联锁。所有尺寸和轨迹只供可视化，不能用来下发作业或确认现场安全。
 
 ## 照片与三维场景的对应关系
 
@@ -55,7 +75,7 @@
 
 `placement.js`、`architecture.js`、`installation.js`、`refinements.js` 和 `instruments.js` 定义布局与设备细节。`mechanics.js` 读取 `models/joints.js` 中的局部关节轴、网格区间和表面遮蔽。`line.js` 与 `production.js` 共用一条时间轴。`demo.js` 控制跟拍和播放。`walk.js` 负责机位、全景和交互。
 
-用 Node.js 运行 `node tests/cycle.cjs`，无需安装依赖。测试每 5 毫秒采样，检查关节数值、夹爪朝向、工件与载具对齐、16 次交接、四个料位、进料灯和乱序拖动后的结果。浏览器还需单独验证画面、设备性能及切换全景。低性能设备可使用 [关闭局部高斯层的版本](https://tangji-nz.github.io/LISMS-Virtual-Lab/?mesh)。
+用 Node.js 运行 `node tests/cycle.cjs`，无需安装依赖。测试每 5 毫秒采样，检查关节数值、夹爪朝向、工件与载具对齐、32 次交接、双带换向、环线方向、四个料位、进料灯、乱序拖动与循环衔接。另以四种画面比例检查跟拍取景和首尾机位。浏览器还需单独验证画面、设备性能及切换全景。低性能设备可使用 [关闭局部高斯层的版本](https://tangji-nz.github.io/LISMS-Virtual-Lab/?mesh)。
 
 GitHub Pages 从 `main` 分支根目录发布。保留 `.nojekyll`、资源、源文件和所有许可证。修改脚本后更新 `index.html` 中的资源版本号以刷新缓存。
 

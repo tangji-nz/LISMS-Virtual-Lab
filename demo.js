@@ -50,6 +50,75 @@ function makeDirector(){
    [61.76,2.718,1.56,-2.543,2.396,.908,-3.097,53],
    [63,3.026,1.745,-2.686,2.367,.883,-3.072,50]]
  ]
+ // The return camera travels along the near leg, looking into the front U.
+ // Times below are measured from the rack-full signal. The first and last
+ // camera poses, subject and lens meet the sorting shots exactly.
+ const recovery=[
+  [[0,3.026,1.745,-2.686,2.367,.883,-3.072,50],
+   [1.29,2.789,1.611,-2.537,2.412,.922,-3.047,54],
+   [2.27,2.135,1.457,-2.539,2.408,.951,-3.073,54],
+   [3.12,1.856,1.374,-2.28,2.364,.971,-3.084,46],
+   [3.84,1.706,1.471,-1.694,2.187,1.112,-3.039,52],
+   [4.56,1.287,1.564,-1.502,1.831,1.183,-2.987,54],
+   [5.51,.738,1.484,-1.927,1.39,1.167,-3.436,45],
+   [6.35,.514,1.361,-2.469,1.269,1.044,-3.474,41],
+   [7.24,.416,1.435,-2.521,1.256,1.001,-3.423,42],
+   [8.37,.223,1.629,-2.102,1.146,.965,-2.878,47],
+   [9.38,.164,1.774,-1.482,1.109,.928,-2.147,46],
+   [10.77,.267,1.766,-.694,1.024,.94,-1.354,48],
+   [11.88,.33,1.685,-.151,.589,.979,-1.138,48],
+   [12.69,.411,1.597,-.29,.277,.974,-1.49,47],
+   [13.85,.593,1.503,-.914,.227,.998,-2.096,43],
+   [14.81,.52,1.382,-1.342,.201,1.046,-2.402,45],
+   [15.78,.422,1.228,-1.379,.203,1.034,-2.389,42],
+   [16.49,.239,1.392,-1.216,.077,1.135,-2.368,51],
+   [17.09,-.118,1.409,-1.103,-.476,1.164,-2.337,54],
+   [17.91,-.475,1.316,-1.519,-.81,1.048,-2.765,51],
+   [18.89,-.644,1.029,-1.927,-.936,.788,-2.905,38],
+   [19.63,-.715,1.113,-1.965,-1.142,.789,-2.926,40],
+   [20.37,-.656,1.282,-2.075,-1.443,.73,-2.912,43],
+   [21.71,-.529,1.429,-2.241,-1.487,.637,-2.957,43],
+   [22.85,-.405,1.508,-2.461,-1.466,.619,-3.404,49]],
+  [[22.85,-.054,2.525,.228,.72,.745,-2.365,54],
+   [25.38,.011,2.467,.398,.66,.771,-2.094,52],
+   [27.77,.054,1.923,.314,.297,.923,-2.485,53],
+   [30.6,-.14,1.795,-.127,.165,.914,-2.845,51],
+   [33.1,-.508,1.943,-.641,-.428,.914,-3.079,51],
+   [36.25,-.528,2.369,-1.409,-.61,.87,-3.182,53]],
+  [[36.25,.269,2.001,-.647,1.076,.949,-2.211,53],
+   [38.44,.126,1.856,-.199,.872,.908,-1.388,51],
+   [40.42,.546,1.696,-.625,.274,.981,-1.815,49],
+   [42.44,.831,1.483,-1.383,.179,1.096,-2.401,44],
+   [43.91,.394,1.589,-.922,-.012,1.119,-2.305,52],
+   [45.41,-.552,1.386,-1.394,-.836,1.043,-2.826,51],
+   [46.74,-.677,1.32,-1.648,-1.046,.895,-2.982,48],
+   [48.72,-.453,1.385,-2.164,-1.374,.718,-3.062,48],
+   [49.65,-.494,1.519,-2.212,-1.412,.735,-3.427,49]],
+  [[49.65,.216,1.611,-1.417,1.154,.958,-2.141,49],
+   [51.21,.377,1.534,-.378,1.033,.947,-1.237,50],
+   [52.06,.355,1.484,-.142,.566,.962,-1.101,46],
+   [53.84,.473,1.573,-.718,.204,.946,-1.991,50],
+   [55.16,.497,1.385,-1.496,.155,1.051,-2.497,46],
+   [56.43,.283,1.367,-1.284,.151,1.109,-2.372,48],
+   [57.28,-.097,1.542,-1.047,-.474,1.092,-2.474,54],
+   [58.38,-.511,1.407,-1.753,-.892,.994,-2.905,48],
+   [59.31,-.706,1.076,-1.933,-.956,.784,-2.873,39],
+   [60.49,-.685,1.245,-1.942,-1.346,.747,-2.997,45],
+   [61.54,-.488,1.489,-1.927,-1.302,.713,-3.129,50],
+   [62.47,-.041,1.67,-1.403,-.943,.993,-3.416,53],
+   [63,.059,1.686,-1.298,-.793,1.102,-3.358,52]]
+ ]
+ for(const shot of recovery){
+  for(const point of shot)point[0]+=Cycle.returnAt
+  shots.push(shot)
+ }
+ function tracked(t){
+  if(t<Cycle.returnAt)return t<20.31?0:t<33.74?1:t<47.61?2:3
+  const u=t-Cycle.returnAt
+  return u<22.85?3:u<36.25?2:u<49.65?1:0
+ }
+
+
  function sample(t){
   let s=shots[0]
   for(const list of shots)if(t>=list[0][0])s=list
@@ -67,7 +136,7 @@ function makeDirector(){
   let [x,y,z,X,Y,Z,f]=sample(t)
   // On narrow screens keep the tracked part inside the central optical field.
   const part=i=>factory.hubs[i].position
-  const target=t<20.31?part(0):t<34.85?part(1).clone().lerp(part(2),Cycle.ramp(t,33.014,34.385)):t<47.61?part(2):part(3)
+  const target=t>=Cycle.returnAt?part(tracked(t)):t<20.31?part(0):t<34.85?part(1).clone().lerp(part(2),Cycle.ramp(t,33.014,34.385)):t<47.61?part(2):part(3)
   const portrait=1-T.MathUtils.smoothstep(cam.aspect,.49,1.27)
   const focus=.11+portrait*.78
   X+=focus*(target.x-X);Z+=focus*(target.z-Z)
@@ -78,125 +147,155 @@ function makeDirector(){
   cam.fov=f+Math.min(44,Math.max(0,1.32-cam.aspect)*49)
   cam.updateProjectionMatrix()
  }
- return {sample,aim}
+ return {sample,aim,tracked}
 }
 
+// One clock drives the equipment in every view. The camera is a subscriber,
+// so switching modes never resets the parts, drive phase, speed or pause state.
 function makeDemo(){
  const dir=makeDirector()
- const el=$('transport'),bar=$('timeline'),watch=$('follow'),play=$('play'),launch=$('launch')
- let t=0,last=0,rate=1,running=false,active=false,follow=false,startPose,moved=false
- let drawn='',count=0,resume=false,scrubbing=false
+ const el=$('transport'),bar=$('timeline'),play=$('play'),launch=$('launch'),quick=$('quickPlay')
+ const sortBtn=$('sortLeg'),backBtn=$('returnLeg'),total=Cycle.finish
+ let t=0,last=null,rate=1,running=true,follow=false,lap=1,startPose
+ let drawn='',scrubbing=false,pan=0,tilt=0,lens=0,hold=0
  const phases=[
-  ['Infeed','直线输送'],['Lift & transfer','顶升横移'],['ABB · Pick','ABB 取件'],['ABB · Load conveyor','ABB 放件'],
-  ['Loop conveyor','环线输送'],['KUKA · Pick','库卡取件'],['KUKA · Sort','库卡分拣'],['Return to home','机械臂复位'],['Batch complete','本批完成']
+  ['Infeed','直线进料'],['Lift & transfer','顶升横移'],['ABB · Pick','ABB 取件'],['ABB · Load loop','ABB 装上环线'],
+  ['Loop conveyor','环线输送'],['KUKA · Pick','库卡取件'],['KUKA · Sort','库卡分拣'],['Rack full','分拣台已满'],
+  ['KUKA · Unload rack','库卡从分拣台取件'],['KUKA · Load loop','库卡装上环线'],['Return loop','环线回送'],
+  ['ABB · Unload loop','ABB 从环线取件'],['ABB · Refill pallet','ABB 放回原托盘'],['Lower pallet','托盘横移下降'],['Index back','直线回位']
  ]
  const glyph={
   play:'<path fill="currentColor" stroke="none" d="M6 3.8Q6 2 7.8 3L21 11Q22.5 12 21 13L7.8 21Q6 22 6 20Z"/>',
-  pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
-  replay:'<path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/>',
-  follow:'<path d="M8 4H4v4m0 8v4h4m8 0h4v-4m0-8V4h-4"/><circle cx="12" cy="12" r="3"/>',
-  exit:'<path d="M6 6l12 12M6 18 18 6"/>'
+  pause:'<path stroke-width="3.6" d="M8 5v14m8-14v14"/>',
+  follow:'<rect x="2.2" y="5.5" width="13.5" height="13" rx="3"/><path d="m16 10 5.5-3v10L16 14z"/>',
+  walk:'<circle cx="14" cy="4" r="1.9"/><path d="m6 12 2-3 4-1.5 3.2 5L19 14m-7-6.5L10 14l4 3 1 5m-5-8-1.5 4L5 21"/>'
  }
  const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+glyph[k]+'</svg>'
  const title=(id,txt)=>{let o=$(id);o.title=txt;o.setAttribute('aria-label',txt)}
  const clock=x=>Math.floor(x/60)+':'+String(Math.floor(x)%60).padStart(2,'0')
+ const focus=()=>world.focus({preventScroll:true})
  function locale(){
-  launch.hidden=false
-  launch.innerHTML=svg('play')+'<span>'+tr('Production demo','生产演示')+'</span><kbd>P</kbd>'
-  title('launch',tr('Play the sorting sequence · P','播放自动分拣流程 · P'))
-  title('exitDemo',tr('Exit demo · P','退出演示 · P'))
-  title('speed',tr('Playback speed','播放速度'))
-  title('timeline',tr('Seek through the production cycle','拖动查看生产过程'))
-  $('exitDemo').innerHTML=svg('exit');drawn='';ui()
+  $('lineControl').hidden=false
+  title('speed',tr('Change line speed','调整产线速度'))
+  title('timeline',tr('Seek through the production cycle','拖动查看循环过程'))
+  title('sortLeg',tr('Jump to the start of sorting','跳到分拣开始'))
+  title('returnLeg',tr('Jump to the start of the return trip','跳到回送开始'))
+  sortBtn.textContent=tr('Sort','分拣');backBtn.textContent=tr('Return','回送')
+  drawn='';ui()
+ }
+ function phase(back,i){
+  const u=t-(back?Cycle.returnAt:0)-Cycle.period*(back?3-i:i)
+  if(back)return u<3.58?8:u<Cycle.back.advance?9:u<Cycle.back.stop?10:u<16.24?11:u<19.41?12:u<Cycle.back.index?13:14
+  return u<1.11?0:u<3.18?1:u<4.62?2:u<Cycle.sort.advance?3:u<Cycle.sort.stop?4:u<17.05?5:(u<19.88||i<3)?6:7
  }
  function ui(){
-  const index=t<20.31?0:t<33.74?1:t<47.61?2:3,u=t-Cycle.period*index
-  const step=t>=Cycle.finish?8:u<1.11?0:u<3.18?1:u<4.62?2:u<7.89?3:u<15.42?4:u<17.05?5:u<19.88?6:7
-  const sig=[step,count,index,running,follow,rate,cn].join('|')
-  if(!scrubbing)bar.value=t
-  bar.style.setProperty('--done',(100*t/Cycle.finish).toFixed(2)+'%')
-  const now=clock(t)+' / '+clock(Cycle.finish)
-  if($('duration').textContent!==now)$('duration').textContent=now
+  const {returning,rack,returned}=factory.state
+  const count=returning?returned:rack,index=dir.tracked(t),step=phase(returning,index)
+  if(follow){
+   if(!scrubbing)bar.value=t
+   bar.style.setProperty('--done',(100*t/total).toFixed(2)+'%')
+   const now=clock(t)+' / '+clock(total)
+   if($('duration').textContent!==now)$('duration').textContent=now
+  }
+  const sig=[returning,count,running,follow,rate,cn,follow?step:-1,follow?index:-1].join('|')
   if(drawn===sig)return
   drawn=sig
+  const tally=count+' / 4'
+  const status=running?(returning?tr('Returning','回送中'):tr('Sorting','分拣中')):tr('Paused','已暂停')
+  const action=follow?tr('Free walk','自由行走'):tr('Auto follow','自动跟拍')
+  launch.innerHTML=svg(follow?'walk':'follow')+
+   '<span class="lineText">'+action+(follow?'':'<small>'+status+' · '+count+'/4</small>')+'</span><kbd>P</kbd>'
+  title('launch',action+' · P')
+  launch.setAttribute('aria-pressed',String(follow))
+  quick.hidden=follow
+  $('lineControl').classList.toggle('paused',!running)
+  play.innerHTML=quick.innerHTML=svg(running?'pause':'play')
+  for(const id of ['play','quickPlay'])title(id,running?tr('Pause line · Space','暂停产线 · 空格'):tr('Resume line · Space','继续运行 · 空格'))
+  if(!follow)return
+  $('area').textContent=areaName()
   $('stage').textContent=phases[step][+cn]
-  $('partNo').textContent=step===8?'4 / 4':tr('Part ','工件 ')+String(index+1).padStart(2,'0')
-  $('partNo').dataset.color=step===8?'done':index%2?'orange':'blue'
-  $('totals').textContent=tr('Sorted ','已分拣 ')+count+' / 4'
-  $('totals').hidden=step===8
-  play.innerHTML=svg(running?'pause':step===8?'replay':'play')
-  title('play',running?tr('Pause · Space','暂停 · 空格'):step===8?tr('Replay','重播'):tr('Resume · Space','继续 · 空格'))
-  watch.innerHTML=svg('follow')+'<span>'+tr(follow?'Following':'Follow',follow?'跟随中':'跟随')+'</span>'
-  watch.setAttribute('aria-pressed',String(follow))
-  title('follow',follow?tr('Use free camera','切换到自由视角'):tr('Follow the process','跟随生产流程'))
+  $('partNo').textContent=tr('Part ','工件 ')+String(index+1).padStart(2,'0')
+  $('partNo').dataset.color=index%2?'orange':'blue'
+  $('totals').textContent=(returning?tr('Returned ','已回送 '):tr('Sorted ','已分拣 '))+tally
   $('speed').textContent=rate+'×'
-  document.body.classList.toggle('directed',follow)
-  if(active)$('area').textContent=tr('Automated sorting','自动分拣')
+  sortBtn.setAttribute('aria-pressed',String(!returning));backBtn.setAttribute('aria-pressed',String(returning))
  }
+ function areaName(){return factory.state.returning?tr('Pallet return','工件回送'):tr('Automated sorting','自动分拣')}
+ function aim(){
+  dir.aim(t)
+  yaw+=pan;pitch=T.MathUtils.clamp(pitch+tilt,-1.51,1.51)
+  if(lens){cam.fov=T.MathUtils.clamp(cam.fov+lens,29,106);cam.updateProjectionMatrix()}
+ }
+ function inspect(dx,dy,df=0){
+  const amount=.004*cam.fov/68
+  pan=T.MathUtils.clamp(pan-dx*amount,-2.7,2.7)
+  tilt=T.MathUtils.clamp(tilt-dy*amount,-1,1.45)
+  lens=T.MathUtils.clamp(lens+df,-24,22)
+  hold=performance.now()+940;aim()
+ }
+ function resetLens(){pan=tilt=lens=hold=0}
  function seek(seconds){
-  t=T.MathUtils.clamp(seconds,0,Cycle.finish)
-  count=factory.update(t)
-  if(t>=Cycle.finish)running=false
-  if(follow)dir.aim(t)
+  t=T.MathUtils.clamp(seconds,0,total);last=performance.now()
+  factory.update(t);resetLens()
+  if(follow)aim()
   ui()
  }
  function start(){
-  if(active)return
+  if(follow)return
   if(photo||pending>=0)toggle()
   releaseLook();clear()
   startPose={p:pos.clone(),yaw,pitch,f:cam.fov,site,zone,prior}
-  active=true;follow=true;moved=false
+  follow=true;resetLens()
   el.hidden=false;document.body.classList.add('producing')
-  factory.enable(true)
-  last=performance.now();running=true;drawn=''
-  seek(0);world.focus({preventScroll:true})
+  aim();ui();focus()
  }
- function stop(){
-  if(!active)return
-  releaseLook();clear()
-  follow=running=active=scrubbing=false;factory.enable(false)
-  el.hidden=true;document.body.classList.remove('producing','directed')
+ function stop(move=false){
+  if(!follow)return
+  if(!move)clear()
+  release()
+  follow=false;el.hidden=true;document.body.classList.remove('producing')
   pos.copy(startPose.p);yaw=startPose.yaw;pitch=startPose.pitch;cam.fov=startPose.f
   site=startPose.site;zone=startPose.zone;prior=startPose.prior
-  cam.updateProjectionMatrix();labels();world.focus({preventScroll:true})
- }
- function detach(move=false){
-  if(!active)return
-  if(follow){follow=false;ui()}
-  if(!move||moved)return
-  moved=true
-  if(!free(pos.x,pos.z)||pos.y>1.75||pos.y<1.25){
-   pos.set(0,1.58,0);yaw=-.18;pitch=-.169
-  }
-  cam.fov=68;cam.updateProjectionMatrix()
+  cam.updateProjectionMatrix();labels();ui();focus()
  }
  function pause(){
-  if(!active)return
-  if(t>=Cycle.finish){follow=true;moved=false;seek(0)}
   running=!running;last=performance.now();ui()
  }
- function tick(now){
-  if(!active)return
-  if(running&&!document.hidden&&!dialog.open&&!scrubbing)seek(t+Math.max(0,Math.min(.12,(now-last)/1000))*rate)
-  else if(follow)dir.aim(t)
+ function boot(autoPlay,now){
   last=now
-  const text=tr('Automated sorting','自动分拣')
-  if($('area').textContent!==text)$('area').textContent=text
+  if(autoPlay)start()
  }
- launch.onclick=start
- $('exitDemo').onclick=stop
- play.onclick=()=>{pause();world.focus({preventScroll:true})}
- $('speed').onclick=()=>{rate=rate===1?1.5:rate===1.5?2:rate===2?.5:1;ui()}
- watch.onclick=()=>{
-  if(follow)detach(true)
-  else{releaseLook();clear();follow=true;moved=false;dir.aim(t);ui()}
+ function tick(now){
+  if(last===null||now<=last)return
+  const dt=(now-last)/1000
+  last=now
+  if(running&&!scrubbing){
+   // The two conveyor routes, both grippers and all four pallets match at
+   // the seam. Modulo handles a hidden tab or a missed frame without drift.
+   const next=t+dt*rate
+   if(next>=total){lap+=Math.floor(next/total);t=next%total}
+   else t=next
+   factory.update(t)
+   if(follow&&now>hold&&!drag){
+    const damp=Math.exp(-dt*6)
+    pan*=damp;tilt*=damp;lens*=damp
+    if(Math.abs(pan)+Math.abs(tilt)+Math.abs(lens)<.0001)resetLens()
+   }
+   ui()
+  }
+  if(follow)aim()
  }
- bar.max=Cycle.finish
- bar.onpointerdown=()=>{scrubbing=true;resume=running;running=false;ui()}
+ launch.onclick=()=>follow?stop():start()
+ play.onclick=quick.onclick=()=>{pause();focus()}
+ $('speed').onclick=()=>{rate=rate===1?1.5:rate===1.5?2:rate===2?.5:1;ui();focus()}
+ sortBtn.onclick=()=>{seek(0);focus()}
+ backBtn.onclick=()=>{seek(Cycle.returnAt);focus()}
+ bar.max=total
+ bar.onpointerdown=()=>{scrubbing=true}
  bar.oninput=()=>seek(+bar.value)
- function release(){if(scrubbing){scrubbing=false;running=resume&&t<Cycle.finish;last=performance.now();ui()}}
- window.addEventListener('pointerup',release)
- window.addEventListener('pointercancel',release)
- document.addEventListener('visibilitychange',()=>{last=performance.now()})
- return {start,stop,pause,tick,seek,detach,locale,dir,get active(){return active},get follow(){return follow},get time(){return t},get running(){return running}}
+ function release(){if(scrubbing){scrubbing=false;last=performance.now()}}
+ for(const e of ['pointerup','pointercancel','blur'])window.addEventListener(e,release)
+ factory.enable(true)
+ return {start,stop,pause,tick,seek,detach:stop,locale,dir,boot,inspect,areaName,
+  get active(){return follow},get follow(){return follow},get time(){return t},get running(){return running},get cycle(){return lap}}
 }

@@ -28,6 +28,17 @@ function makeReturn(){
  return {path,L,at,A,K,stroke:wrap(K-A),wrap}
 }
 
+// Small stencilled serials are batched with the parent mesh, so they travel
+// with the same physical part and pallet and add no extra texture or draw call.
+function serialMark(B,id,x,y,z,h,col){
+ const segments=['abcdef','bc','abdeg','abcdg','bcfg']
+ const strokes=[[-.22,-.5,.22,-.5],[.24,-.46,.24,-.04],[.24,.04,.24,.46],
+  [-.22,.5,.22,.5],[-.24,.04,-.24,.46],[-.24,-.46,-.24,-.04],[-.22,0,.22,0]]
+ for(const [i,n] of [0,id].entries())for(const c of segments[n]){
+  const [a,b,d,e]=strokes[c.charCodeAt(0)-97]
+  B(x+h*((a+d)/2+(i-.5)*.85),y,z+h*(b+e)/2,(d-a+.135)*h,.00035,(e-b+.135)*h,col)
+ }
+}
 function buildLines(route,staticProps,simulation){
  const {part,mesh,paint}=Mech,{L,at}=route
  // Moulded narrow interlocking slats. Both the joints and the embossed
@@ -211,6 +222,9 @@ function buildLines(route,staticProps,simulation){
  // Separate lift in the gap between the two belts. The two-stage shuttle
  // extends ABOVE the inside rail and either side of the raised lift pad.
  const stop=-2.92
+ block(-1.058,stop,.543,.337)
+ // Reserve the swept elbow space, including the intermediate swing poses.
+ block(-.494,-2.504,1.15,.628)
  part(simulation,(B,C)=>{
   B(X,.318,stop,.283,.063,.328,0x415663)
   for(let f of [-1,1]){
@@ -258,7 +272,7 @@ function buildLines(route,staticProps,simulation){
   }
  })
  // When exploring the photo pose, show the four different reference pallets.
- function carrier(parent,marker,loop=false){
+ function carrier(parent,marker,loop=false,id=0){
   return part(parent,(B,C,R)=>{
    let w=loop?.252:.39,d=loop?.29:.363
    B(0,.01,0,w,.02,d,loop?0x585d61:0x272624)
@@ -270,6 +284,11 @@ function buildLines(route,staticProps,simulation){
     C(0,.03,0,.068,.01,0x475665);R(0,.036,0,.05,.003,0xb9bfc2,Math.PI/2)
     C(0,.039,0,.014,.015,steel)
     for(let j of [-1,1])B(.085*j,.027,.074,.024,.006,.024,j<0?yellow:ink)
+    if(id){
+     B(.106,.026,.127,.094,.0013,.043,0x22343f)
+     B(.071,.027,.127,.012,.0009,.031,id%2?0x167ab5:0xe57821)
+     serialMark(B,id,.114,.0271,.127,.025,white)
+    }
    }
   })
  }
@@ -298,7 +317,7 @@ function buildLines(route,staticProps,simulation){
   let p=carrier(staticProps,0x282629,true);onLoop(p,s)
   if(full)p.add(samples(staticProps,4,[0x32578d,0xcc302e,0x438240,0xd7a82c]))
  }
- const infeed=Array.from({length:4},(_,i)=>carrier(simulation,[white,0x898b80,white,0xb4a189][i]))
+ const infeed=Array.from({length:4},(_,i)=>carrier(simulation,[white,0x898b80,white,0xb4a189][i],false,i+1))
  const loop=carrier(simulation,0x30353a,true),other=carrier(simulation,0x30353a,true)
  return {infeed,loop,other,fork,lift,step(distance,belt,dx,dy,index,raise=0,reach=0){
   tread.offset.y=-belt*tread.repeat.y/L;stripe.offset.y=distance/.354

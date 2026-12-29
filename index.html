@@ -12,7 +12,7 @@
 dialog:has(.device){width:min(690px,92vw)}.device{display:block;width:100%;height:auto}dialog{max-height:86vh;overflow:auto;touch-action:pan-y}html.looking,html.looking *{cursor:none!important}
 html.looking body>*:not(#world){pointer-events:none!important}
 #world{outline:0}
-</style><link rel="stylesheet" href="flow.css?v=flow-r2"></head>
+</style><link rel="stylesheet" href="flow.css?v=flow-r4"></head>
 <body>
 <div id="arrival" role="status">
  <div><img alt="" width="50" height="50" src="favicon.svg"><strong>LISMS</strong></div>
@@ -42,17 +42,18 @@ html.looking body>*:not(#world){pointer-events:none!important}
 </script>
 <canvas tabindex="-1" id="world"></canvas>
 <header class="glass"><svg viewBox="0 0 36 36" style="stroke-width:3"><path d="M18 2 33 10.5V26L18 34 3 26V10.5Z M3 10.5 18 19 33 10.5M18 19V34M11 6 26 15V23"/></svg><strong>LISMS</strong><div id="location"><small>VIRTUAL LAB &nbsp; / &nbsp; LEVEL 8</small><span id="area"></span></div></header>
-<nav><button id="launch" type="button" hidden></button><button id="look" aria-pressed="false">L</button><button id="lang">EN</button><button id="help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14M12 17v.1"/></svg></button><button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></nav>
+<nav><div id="lineControl" hidden><button id="launch" type="button"></button><button id="quickPlay" type="button"></button></div><button id="look" aria-pressed="false">L</button><button id="lang">EN</button><button id="help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14M12 17v.1"/></svg></button><button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></nav>
 <div id="dot"></div><button class="glass" id="plan"><span><b id="mapTitle"></b><svg viewBox="0 0 24 24"><path d="M5 19 19 5M8 5H19V16"/></svg></span><canvas width="352" height="294" id="map"></canvas></button>
 <button id="photo" class="glass"><img id="thumb" alt=""><span><span id="switch"></span><small id="station"></small></span><svg viewBox="0 0 24 24"><path d="M9 6 15 12 9 18"/></svg></button>
 <section id="transport" hidden>
  <div class="session"><span id="partNo"></span><span id="stage"></span><span id="totals"></span><span id="duration"></span></div>
  <div class="playback">
   <button id="play"></button>
-  <input id="timeline" type="range" min="0" max="63" step=".01" value="0">
-  <button id="speed"></button><button id="follow"></button><button id="exitDemo"></button>
+  <input id="timeline" type="range" min="0" max="126" step=".01" value="0">
+  <button id="speed"></button><div class="legs"><button id="sortLeg"></button><button id="returnLeg"></button></div>
  </div>
 </section>
+<button class="glass" id="aisle" type="button" hidden></button>
 <div id="notice" hidden></div><div id="guide"></div><button id="action" hidden></button><div id="stick"><b></b></div><dialog id="panel"></dialog>
 <script defer src="three.min.js?v=flow-r2"></script>
 <script defer src="assets/materials.js?v=flow-r2"></script>
@@ -84,9 +85,9 @@ html.looking body>*:not(#world){pointer-events:none!important}
 <script defer src="installation.js?v=flow-r2"></script>
 <script defer src="models/joints.js?v=flow-r2"></script>
 <script defer src="mechanics.js?v=flow-r2"></script>
-<script defer src="line.js?v=flow-r2"></script>
+<script defer src="line.js?v=flow-r4"></script>
 <script defer src="fittings.js?v=flow-r2"></script>
-<script defer src="production.js?v=flow-r2"></script>
+<script defer src="production.js?v=flow-r4"></script>
 <script defer src="doors.js?v=flow-r2"></script>
 <script defer src="assets/fixtures.js?v=flow-r2"></script>
 <script defer src="refinements.js?v=flow-r2"></script>
@@ -97,6 +98,6 @@ html.looking body>*:not(#world){pointer-events:none!important}
 <script defer src="assets/abbGS.js?v=flow-r2"></script>
 <script defer src="assets/fr3GS.js?v=flow-r2"></script>
 <script defer src="field.js?v=flow-r2"></script>
-<script defer src="demo.js?v=flow-r2"></script>
-<script defer src="walk.js?v=flow-r3"></script>
+<script defer src="demo.js?v=flow-r4"></script>
+<script defer src="walk.js?v=flow-r4"></script>
 </body></html>

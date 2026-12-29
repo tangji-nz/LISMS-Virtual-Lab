@@ -29,13 +29,15 @@ spots.push(
  [-4.753,-4.233,'ABB IRB 1300-11/0.9','The pedestal-mounted ABB faces the workpiece carrier on the curved conveyor.','左侧 ABB 安装在独立立柱上，末端朝向输送线上的工件托盘。','abb'],
  [-4.335,-6.626,'ABB · Window station','The second ABB stands by the diagonal brace near the window. Its exact model is unconfirmed.','靠窗斜撑附近的另一台 ABB 机械臂，具体型号尚未核实。'],
  [-1.791,-3.512,'Franka Research 3','The white collaborative arm is mounted on the teal assembly bench.','这台白色协作机械臂安装在蓝绿色框架的装配工作台上。','franka'],
- [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','The conveyor links the robot workstations. The model uses a serpentine path.','输送线连接机器人工作站。模型采用蛇形回转布局。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[4.58,-3.61,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
+ [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','Two carriers share the same one-way loop. The back half takes parts from ABB to KUKA. When the rack fills, the front half takes them back to ABB.','两个载具沿蛇形环线同向运行。分拣时，后半圈将工件从 ABB 运到库卡。分拣台满后，前半圈把工件送回 ABB。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[4.58,-3.61,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
 const translatedTitles=['库卡 KR 10 R1100-2','ABB IRB 1300-11/0.9 机械臂','窗边 ABB 机械臂','弗兰卡研究型协作臂 FR3','数控车床','蛇形输送线','轻量化数字制造测试平台','三维打印','人工智能与数据分析']
 spots.push([.739,2.982,'3D Printer','The enclosed printer and its rolling cabinet stand beside the cell fence.','封闭式打印机和移动柜位于制造单元围栏旁。'])
 translatedTitles.push('三维打印机')
-spots.push([-6.32,-2.197,'ABB OmniCore C30','Two controllers with FlexPendant units.','两台控制器各配一台手持示教器。'],[-6.58,-4.8,'Linear conveyor','Twin tracks support individual transfer pallets.','双轨支撑独立的传送托盘。'])
+spots.push([-6.32,-2.197,'ABB OmniCore C30','Two controllers with FlexPendant units.','两台控制器各配一台手持示教器。'],[-6.58,-4.8,'Linear conveyor','Four numbered pallets ride on twin belts. In the simulation, a pop-up transfer presents each pallet to ABB. On return, the belts index backwards one pallet at a time.','双带承托四个编号托盘。仿真中，顶升横移机构把托盘送到 ABB 取放位。回送时，直线输送机逐个托盘反向步进。'])
 translatedTitles.push('ABB 控制器','直线托盘输送线')
-const anchors=[[1.746,-3.69],[-.34,-2.982],[-.016,-5.121],[2.28,-2.25],[2.092,-5.2],[.66,-1],[2.19,5.04],[5.094,3.9],[6.94,-4.13],[4.007,-.192],[-1.285,-.97],[-1.517,-3.45]]
+spots.push([2.42,-3.07,'Sorting rack','The simulation uses four pockets with matching pallet numbers. A light marks the target pocket and turns green when occupied. KUKA takes part 04 back first, as its empty feed pallet is already at ABB.','仿真分拣台设有四个编号料位。指示灯按工件颜色预告取放位置，绿灯表示已占用。04 号空托盘正停在 ABB 工位，库卡从 04 号工件开始回送。'])
+translatedTitles.push('分拣台')
+const anchors=[[1.746,-3.69],[-.34,-2.982],[-.016,-5.121],[2.28,-2.25],[2.092,-5.2],[.66,-1],[2.19,5.04],[5.094,3.9],[6.94,-4.13],[4.007,-.192],[-1.285,-.97],[-1.517,-3.45],[2.42,-3.07]]
 spots.forEach((item,i)=>{item[0]=anchors[i][0];item[1]=anchors[i][1]})
 function equipmentName(s){return cn?translatedTitles[spots.indexOf(s)]:s[2]}
 function syncLocale(){
@@ -92,14 +94,16 @@ function labels(){
  $('look').title=tr('L · Toggle free look','L · 切换自由环视')
  $('station').textContent=(pending>=0?tr('Loading…','加载中…'):tr('Camera ','机位 ')+String(site+1).padStart(2,'0'))
 
- $('area').textContent=site===7?tr('Collaborative Assembly','人机协作装配工位'):zones[zone][+cn];$('mapTitle').textContent=tr('Floor plan','楼层导航')
+ $('area').textContent=demo.follow?demo.areaName():site===7?tr('Collaborative Assembly','人机协作装配工位'):zones[zone][+cn];$('mapTitle').textContent=tr('Floor plan','楼层导航')
  $('switch').textContent=photo?tr('Back to 3D','返回三维'):tr('360° view','实景全景')
  $('thumb').src='assets/thumb'+site+'.jpg'
  $('guide').innerHTML=(photo?'<kbd>V</kbd>'+tr('Back to 3D','返回三维'):'<kbd>WASD</kbd>'+(inLoop()?tr('Return to aisle','返回通道'):tr('Move','移动')))+' <kbd>L</kbd>'+ (locked?tr('Release mouse','释放鼠标'):tr('Free look','自由环视'))+(photo?tr(' · Scroll to zoom',' · 滚轮缩放'):' <kbd>V</kbd>360° <kbd>M</kbd>'+tr('Map','导航'))
  $('guide').hidden=false
+ $('aisle').hidden=photo||pending>=0||!(inLoop()||inPocket())
+ $('aisle').textContent=tr('↩  Back to aisle','↩  返回通道')
  $('stick').hidden=photo;$('dot').hidden=photo
 }
-$('lang').onclick=()=>{cn=!cn;syncLocale();labels()}
+$('lang').onclick=e=>{cn=!cn;syncLocale();labels();if(e.detail)world.focus({preventScroll:true})}
 function show(title,content){
  releaseLook();clear();dialog.innerHTML='<button class="close" aria-label="'+tr('Close','关闭')+'">✕</button><small>'+tr('LISMS / LEVEL 8','LISMS / 八楼')+'</small><h2>'+title+'</h2>'+content
  dialog.querySelector('.close').onclick=()=>dialog.close();dialog.showModal()
@@ -109,7 +113,7 @@ $('plan').onclick=()=>{
  $('officeJump').onclick=()=>{go(4);pos.set(-1.15,1.58,5.8);yaw=1.023;pitch=-.109;zone=5;labels()}
  dialog.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>go(+b.dataset.zone))
 }
-$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('P starts the production demo. Space pauses playback. Walk near a machine and select its name. Press M to jump between zones, V to switch to a real panorama and R to reset.','按 P 开始生产演示，空格暂停或继续。走近设备后点击名称。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details. G toggles multi-view Gaussian rendering on three robot arms.','共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。G 开关三台机械臂的多视角高斯渲染。')+'</p>')
+$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('The line runs continuously. Press P to follow the current part or return to your view. Space pauses or resumes the line. In follow mode, choose Sort or Return to jump to that leg. M opens the map, V switches to a panorama and R returns to camera 01.','产线自动循环运行。按 P 跟拍当前工件，再按一次回到原位。空格暂停或继续产线。跟拍时可直接点击分拣或回送，跳到该阶段。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('When all four slots fill, KUKA reloads the loop and ABB places each part on its original pallet. The simulated infeed indexes in reverse. Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details. G toggles multi-view Gaussian rendering on three robot arms.','四个分拣位满后，库卡将工件放回环线，ABB 将其放回原托盘，直线输送机按仿真设定反向步进。共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。G 开关三台机械臂的多视角高斯渲染。')+'</p>')
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 if(!document.fullscreenEnabled)$('full').hidden=true
 // Inside-out sphere. At zero yaw the camera looks down -Z (u = .75).
@@ -164,7 +168,7 @@ function restore(){
  if(prior){pos.copy(prior);prior=null;zone=detect();site=nearest();labels();toast(tr('Position restored','已回到原站位'))}
 }
 $('photo').onclick=toggle
-world.onwheel=e=>{cam.fov=T.MathUtils.clamp(cam.fov+e.deltaY*.035,36,100);cam.updateProjectionMatrix()}
+world.onwheel=e=>{if(demo.follow){demo.inspect(0,0,e.deltaY*.035);return}cam.fov=T.MathUtils.clamp(cam.fov+e.deltaY*.035,36,100);cam.updateProjectionMatrix()}
 $('action').onclick=()=>{
  if(!near)return
  const specs={abb:'六轴工业机械臂 · 额定负载 11 千克 · 工作半径 0.9 米',kuka:'六轴工业机械臂 · 最大负载 10 千克 · KL 100 直线滑轨',franka:'七轴协作机械臂 · 负载 3 千克 · 工作半径 855 毫米'}
@@ -209,7 +213,7 @@ document.addEventListener('pointerlockchange',()=>{
  labels()
 })
 function turn(dx,dy){
- if(demo.follow&&(dx||dy))demo.detach()
+ if(demo.follow){demo.inspect(dx,dy);return}
  const rate=.004*cam.fov/68
  yaw-=dx*rate;pitch=T.MathUtils.clamp(pitch-dy*rate,-1.49,1.49)
 }
@@ -242,18 +246,18 @@ onblur=()=>{clear();releaseLook()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();releaseLook()}})
 onkeydown=e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
- if(e.target===document.getElementById('timeline')&&e.code.startsWith('Arrow'))return
+ if(e.target===$('timeline')&&e.code.startsWith('Arrow'))return
  keys[e.code]=1
  if(e.repeat)return
  if(e.code==='KeyP'){demo.active?demo.stop():demo.start();return}
- if(demo.active&&e.code==='Space'){e.preventDefault();demo.pause();return}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();demo.pause();return}
  if(demo.active&&e.code==='Escape'&&!wantsLook){demo.stop();return}
  if(demo.active&&e.code==='KeyB'){demo.stop();return}
  if(e.code==='KeyG'&&!photo)switchGS()
  if(e.code==='KeyL'){e.preventDefault();toggleLook();return}
  if(e.code==='Escape'&&(wantsLook||document.pointerLockElement===world)){releaseLook();return}
  if(e.code==='KeyF'&&!demo.active&&near&&!photo)$('action').click()
- if(e.code==='KeyB')restore()
+ if(e.code==='KeyB'){if(!photo&&!prior&&pending<0&&(inPocket()||inLoop()))go(0);else restore()}
  if(e.code==='KeyM')$('plan').click()
  if(e.code==='KeyR')go(0)
  if(e.code==='KeyV'||((photo||pending>=0)&&e.code==='Escape'))toggle()
@@ -294,6 +298,11 @@ function map(){
  let a=ctx;a.setTransform(19.5,0,0,19.5,112,142);a.fillStyle='#e9eff2';a.fillRect(-10,-9,28,20)
  a.fillStyle='#a3e3d9';let areas=[[-1.95,-6.46,5.56,7.57],[3.61,-6.46,7.21,9.8],[2.86,3.35,7.96,3.57],[-4.37,1.11,9.47,2.24],[-.4,3.35,3.26,3.57],[-4.37,3.35,3.97,3.57]];a.fillRect(...areas[zone])
  boxes.forEach(([x,z,u,v],i)=>{a.fillStyle=i<12?'#415d70':'#8296a4';a.fillRect(x,z,Math.max(u-x,.15),Math.max(v-z,.15))})
+ if(!photo)for(let [i,o] of factory.hubs.entries()){
+  const {x,z}=o.position
+  a.beginPath();a.arc(x,z,.178,0,Math.PI*2);a.fillStyle=i%2?'#eb822e':'#167ab5';a.fill()
+  a.strokeStyle='#fff';a.lineWidth=.061;a.stroke()
+ }
  stations.forEach(([,x,z],i)=>{a.fillStyle=i===site?'#f48625':'#fff';a.strokeStyle='#167978';a.lineWidth=.09;a.beginPath();a.arc(x,z,.25,0,Math.PI*2);a.fill();a.stroke()})
  a.translate(pos.x,pos.z);a.rotate(-yaw);a.beginPath();a.moveTo(0,-1.05);a.lineTo(.7,.74);a.lineTo(0,.48);a.lineTo(-.7,.74);a.closePath();a.strokeStyle='white';a.lineWidth=.24;a.stroke();a.fillStyle='#007e74';a.fill()
 }
@@ -304,7 +313,6 @@ function free(x,z){
   if(Math.hypot(dx-along*cs,dz-along*sn)<.173)return false
  }
  if(x< -4.2||x>10.64||z< -6.27||z>6.74)return false
- if(demo.active&&x<2.89&&z< -1.64&&z> -5.9)return false
  return !boxes.some(([a,b,c,d])=>{
   let dx=Math.max(a-x,x-c,0),dz=Math.max(b-z,z-d,0)
   return dx*dx+dz*dz<.16*.16
@@ -312,6 +320,10 @@ function free(x,z){
 }
 let prev=performance.now()
 // Station 07 was photographed inside the conveyor. Leave via the aisle anchor.
+// The lift now closes off the small pocket at camera 06. Keep it
+// explorable from the floor plan and give its visitors an explicit way out.
+function inPocket(){return pos.x<-.1&&pos.z< -3.12&&site===5}
+$('aisle').onclick=()=>go(0)
 function inLoop(){return Math.hypot(pos.x-stations[6][1],pos.z-stations[6][2])<.001}
 function frame(time){
  let elapsed=time-prev,dt=Math.min(.045,elapsed/1000);prev=time
@@ -345,7 +357,9 @@ function frame(time){
   const score=d+3*(1-facing)-(s[5]?.76:0)
   if(!(zone===5||zone===2&&s[0]<0)&&d<(s[5]?3.25:2.3)&&score<best&&facing>.64&&!((pos.z-3.35)*(s[1]-3.35)<0)&&!(pos.z>1.12&&s[1]<0)){best=score;m=s}}
  if(near!==m){near=m;$('action').hidden=!near;if(near)$('action').textContent='ⓘ　'+equipmentName(near)}
- scene.userData.fanUpdate();demo.tick(time);approachDoor(dt);cam.rotation.set(pitch,yaw,0,'YXZ');map();motionLight.update();reflectPass.update(time);drawCellField();renderer.render(scene,cam);requestAnimationFrame(frame)
+ scene.userData.fanUpdate();demo.tick(time);approachDoor(dt);cam.rotation.set(pitch,yaw,0,'YXZ')
+ if(!demo.follow&&ctx.canvas.clientWidth)map()
+ motionLight.update();reflectPass.update(time);drawCellField();renderer.render(scene,cam);requestAnimationFrame(frame)
 }
 const demo=makeDemo()
 window.alignProbes?.(stations);syncLocale()
@@ -354,13 +368,14 @@ window.alignProbes?.(stations);syncLocale()
  reflectPass.update(performance.now());renderer.render(scene,cam)
  go(0);frame(performance.now())
 // Avoid starting the conveyor behind a loading screen during texture decoding.
-const autoPlay=new URLSearchParams(location.search).get('demo')==='1'
+const entryParams=new URLSearchParams(location.search),autoPlay=entryParams.get('demo')==='1'
 function reveal(now){
  if(renderer.capabilities.isWebGL2&&(!scene.userData.surfaceReady||scene.userData.bakes!==2)&&now<firstDraw+4500){
   requestAnimationFrame(reveal);return
  }
  window.enterLab()
- if(autoPlay&&!demo.active)demo.start()
+ if(autoPlay&&entryParams.get('leg')==='return')demo.seek(Cycle.returnAt)
+ demo.boot(autoPlay,now)
 }
 const firstDraw=performance.now()
 requestAnimationFrame(reveal)

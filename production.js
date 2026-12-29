@@ -1,7 +1,12 @@
-// A deterministic four-part demonstration. A single timeline owns the drive,
-// both arms and the gripped part. Seeking never integrates a simulated time step.
+// One clock, four permanent workpieces. The return leg uses the other half
+// of the chain. Only the straight belt reverses. All positions are evaluated
+// from station times so seeking, watching and walking share exactly one state.
 const Cycle=(()=>{
- const period=13.4,finish=3*period+22.8,grip=.108,open=.143,baseZ=-3.69
+ const period=13.4,returnAt=63,finish=126,grip=.108,open=.143,baseZ=-3.69
+ // Workpiece handovers, indexing and transfer windows in seconds.
+ const sort={pick:3.96,load:6.93,advance:7.89,stop:15.39,unload:16.39,place:19.58}
+ const back={pick:3,load:6.21,advance:7.16,stop:14.66,unload:15.66,place:18.83,index:21.72,end:22.725}
+ const shuttleDelay=back.place-sort.pick
  const bluePart=0x167ab5,amberPart=0xe57821
  const sat=x=>Math.min(1,Math.max(0,x))
  function ramp(t,a,b){let p=sat((t-a)/(b-a));return p*p*p*(10+p*(-15+p*6))}
@@ -51,6 +56,7 @@ const Cycle=(()=>{
     R(x,.035,z,.0047,.00065,0xb0bfc1,Math.PI/2)
    }
    R(0,.0345,0,.029,.0018,0xdee2db,Math.PI/2)
+   serialMark(B,i+1,0,.03535,.044,.015,0xf3f6f4)
    for(let s of [-1,1])R(0,.016*s,0,.0533,.0014,0x415361,Math.PI/2)
   },.34,.24)
   o.name='Hub '+(i+1)
@@ -59,7 +65,8 @@ const Cycle=(()=>{
  function slot(i){return [2.315+.209*(i>>1),.846,-3.181+.223*(i%2)]}
  function rack(parent){
   const table=new T.Group();parent.add(table)
-  table.position.set(2.421,0,-3.07)
+  table.position.set(2.4195,0,-3.0695)
+  block(2.4195,-3.0695,.584,.557)
   Mech.part(table,(B,C,R)=>{
    const dark=0x243138
    B(0,.754,0,.575,.058,.556,0x727d84)
@@ -83,6 +90,7 @@ const Cycle=(()=>{
      C(d*.1045,.811,s*.1115,.071,.001,0x62717c)
      R(d*.1045,.812,s*.1115,.067,.003,0x89949c,Math.PI/2)
      C(d*.1045,.818,s*.1115,.014,.018,steel)
+     serialMark(B,(d>0?3:1)+(s>0?1:0),d*.1045,.811,s*.1115+.0805,.014,0xf2f4f6)
     }
     B(.29,.747,s*.106,.011,.036,.184,c)
    }
@@ -109,18 +117,23 @@ const Cycle=(()=>{
    const [x,,z]=slot(i)
    return [-1,1].map(side=>lens(x,.8305,z+side*.097,.096,.0076))
   })
-  return t=>{
-   const green=0x5df1ac,off=0x324149
-   const u=t%period
-   pilot.setHex(t<items.length*period&&u>=1.085&&u<6.71?green:off)
-   const loaded=items.some(h=>h.userData.owner==='return')
-   for(let k of gates[0])k.setHex(loaded&&u>=6.92&&u<=8.15?green:off)
-   for(let k of gates[1])k.setHex(t>period&&u>=1.93&&u<3.45?green:off)
+  return (time,returning)=>{
+   const green=0x5df1ac,off=0x324149,transfer=0xffba46
+   // Only illuminate a sensor if its own transfer window is occupied.
+   let atLift=false,atA=false,atK=false
    for(let [i,pair] of lamps.entries()){
-    const h=items[i],time=t-period*i
-    const color=h.userData.owner==='tray'?green:time>15.1&&(time<19.58)?(i%2?0xffac45:0x46ceff):off
+    const u=time-period*(returning?3-i:i)
+    const v=returning?u-shuttleDelay:u
+    atLift ||= v>=1.085&&v<6.71
+    atA ||= returning ? u>=back.stop-.1&&u<back.unload+.22 : u>=sort.load&&u<sort.advance+.26
+    atK ||= returning ? u>=back.load&&u<back.advance+.26 : u>=sort.stop-.06&&u<sort.unload+.26
+    const reserved=returning ? u>=.12&&u<back.pick : u>=15.1&&u<sort.place
+    const color=reserved?(i%2?transfer:0x46ceff):items[i].userData.owner==='tray'?green:off
     for(let lamp of pair)lamp.setHex(color)
    }
+   pilot.setHex(atLift?green:off)
+   for(let c of gates[0])c.setHex(atA?green:off)
+   for(let c of gates[1])c.setHex(atK?green:off)
   }
  }
  function rails(){
@@ -178,46 +191,112 @@ const Cycle=(()=>{
    kr.pose(q,open-(open-grip)*(ramp(t,16.08,16.36)-ramp(t,19.58,19.87)),s)
    slide.position.z=baseZ+s
   }
-  function update(time){
-   let i=Math.min(3,Math.floor(time/period)),t=time-period*i
-   runABB(t)
-   const j=Math.max(0,Math.min(3,Math.floor((time-11)/period)))
-   runKR(time-j*period,j)
-   let d=0,b=0
-   for(let n=0;n<4;n++){
-    d+=(n?.465:.78)*drive(time-n*period,.08,1.085,.23)
-    b+=route.stroke*drive(time-n*period,7.89,15.39,.104)
+  // At a full rack, the last empty feed pallet is still at the lift.
+  // Unload that pocket first. The rail moves while the gripper is clear.
+  const trayPose=hubs.map((_,n)=>pose(kr,plus(slot(n),.166),.338,n%2?-24:26))
+  function unloadRack(u,n){
+   let q,s=0
+   const raised=trayPose[n],roll=n%2?-24:26
+   if(u<2.13){
+    s=.338*ramp(u,.2,1.99)
+    q=blend(homeK,raised,u,.06,2.1)
+   }else if(u<3.65){
+    s=.338
+    const lift=1-ramp(u,2.13,2.68)+ramp(u,3.07,3.64)
+    q=pose(kr,plus(slot(n),.166*lift),s,roll)
+   }else if(u<5.61){
+    s=.338*(1-ramp(u,3.7,5.52))
+    q=blend(raised,kh,u,3.65,5.56)
+   }else if(u<7.08){
+    const h=.20*(1-ramp(u,5.62,6.18))+.166*ramp(u,6.49,7.06)
+    q=pose(kr,plus(take,h))
+   }else q=blend(kp,homeK,u,7.08,8.73)
+   kr.pose(q,open-(open-grip)*(ramp(u,2.71,2.99)-ramp(u,back.load,6.47)),s)
+   slide.position.z=baseZ+s
+  }
+  function reloadPallet(u){
+   let q
+   if(u<14.8)q=blend(homeA,q2,u,12.84,14.76)
+   else if(u<16.23)q=pose(abb,plus(put,.129*(1-ramp(u,14.82,15.28)+ramp(u,15.68,16.21))),0,-25)
+   else if(u<18.1)q=blend(q2,q1,u,16.23,18.06)
+   else if(u<19.64){
+    const h=.385*(1-ramp(u,18.12,18.78))+.162*ramp(u,19.14,19.61)
+    q=pose(abb,plus(pick,h))
+   }else q=blend(q0,homeA,u,19.64,22.04)
+   abb.pose(q,open-(open-grip)*(ramp(u,15.34,15.63)-ramp(u,back.place,19.125)))
+  }
+  const state={rack:0,returned:0,linear:0,chain:0,returning:false}
+  const station=(t,offset=0)=>Math.max(0,Math.min(3,Math.floor((t-offset)/period)))
+  // A part turns rigidly with its own gripper or carrier. The angular
+  // offsets also make the bolt holes match up on the way back.
+  const yawA=q=>Mech.rad*(q[0]-q0[0]-q[5])
+  const seatYaw=yawA(q2)
+  const yawK=q=>seatYaw+k.a-a.a+Mech.rad*(kp[0]-q[0]+q[5])
+  function update(seconds){
+   const returning=seconds>=returnAt
+   const time=returning?seconds-returnAt:seconds
+   const op=returning?back:sort
+   let index=station(time),u=time-index*period
+   if(returning){
+    unloadRack(u,3-index)
+    const job=station(time,10.5)
+    reloadPallet(time-job*period)
+   }else{
+    runABB(u)
+    const job=station(time,11)
+    runKR(time-job*period,job)
    }
-   // Dock the forks in the gap under the pallet. Transfer the load only
-   // on contact, then reverse the sequence to return the empty carrier.
+   // The ring carries the same two pallets throughout. At the halfway
+   // point each has already made two full circuits and is ready at a gate.
+   let d=0,b=returning?4*route.stroke:0
+   for(let n=0;n<4;n++){
+    const q=time-period*(returning?3-n:n)
+    const step=n?.465:.78
+    d+=step*(returning?1-drive(q,back.index,back.end,.23):drive(q,.08,1.085,.23))
+    b+=route.stroke*drive(q,op.advance,op.stop,.104)
+   }
+   const job=returning?station(time,shuttleDelay):index
+   const t=time-job*period-(returning?shuttleDelay:0)
+   // Raise a carrier above the belt first. The fork bears the weight
+   // while the lift is down and only retracts once the lift has it again.
    const raised=.139*(ramp(t,1.11,1.535)-ramp(t,6.26,6.71))
    const raise=raised-.029*(ramp(t,2.162,2.394)-ramp(t,5.294,5.56))
    const reach=.542*(drive(t,1.561,2.152,.23)-drive(t,2.383,3.152,.23)
                   +drive(t,4.51,5.284,.23)-drive(t,5.583,6.219,.23))
    const dy=t<2.156||t>5.57?raise:Math.max(.125,raise)
    const dx=t>2.35&&t<5.29?.542-reach:0
-   lines.step(d,b,dx,dy,i,raise,reach)
+   lines.step(d,b,dx,dy,returning?3-job:job,raise,reach)
+   let rack=0,returned=0
    for(let n=0;n<4;n++){
-    let h=hubs[n],p=h.position,u=time-period*n
-    if(u<3.96){
-     p.copy(lines.infeed[n].position);p.y+=.07;h.rotation.y=0;h.userData.owner='infeed'
-    }else if(u<6.93){
-     p.copy(abb.tcp);h.rotation.y=Mech.rad*(abb.q[0]-q0[0]-abb.q[5])
-     h.userData.owner='ABB'
-    }else if(u<16.39){
-     const P=route.at(route.A+b-n*route.stroke)
-     p.set(P.x,.935,P.z);h.rotation.y=Mech.rad*(q2[0]-q0[0]-q2[5])+P.a-a.a
-     h.userData.owner='return'
-    }else if(u<19.58){
-     p.copy(kr.tcp);h.rotation.y=Mech.rad*(q2[0]-q0[0]-q2[5]+kp[0]-kr.q[0]+kr.q[5])+k.a-a.a
-     h.userData.owner='KUKA'
+    const h=hubs[n],p=h.position,seq=returning?3-n:n
+    const age=time-period*seq
+    let owner
+    if(age<op.pick)owner=returning?'tray':'infeed'
+    else if(age<op.load)owner=returning?'KUKA':'ABB'
+    else if(age<op.unload)owner='loop'
+    else if(age<op.place)owner=returning?'ABB':'KUKA'
+    else owner=returning?'infeed':'tray'
+    if(owner==='infeed'){
+     p.copy(lines.infeed[n].position);p.y+=.07;h.rotation.y=0
+     if(returning&&age>=shuttleDelay+6.71)returned++
+    }else if(owner==='tray'){
+     p.set(...slot(n));h.rotation.y=yawK(trayPose[n]);rack++
+    }else if(owner==='loop'){
+     // Half a revolution separates A and K, so even / odd part IDs keep
+     // the same physical pallet in both directions.
+     const carrier=n%2?lines.other:lines.loop
+     p.copy(carrier.position);p.y+=.07
+     h.rotation.y=seatYaw+carrier.rotation.y-a.a
+    }else if(owner==='ABB'){
+     p.copy(abb.tcp);h.rotation.y=yawA(abb.q)
     }else{
-     p.set(...slot(n));h.rotation.y=Mech.rad*(q2[0]-q0[0]-q2[5]+kp[0]-pose(kr,slot(n),.338)[0]-(n%2?-24:26))+k.a-a.a
-     h.userData.owner='tray'
+     p.copy(kr.tcp);h.rotation.y=yawK(kr.q)
     }
+    h.userData.owner=owner
    }
-   signal(time)
-   return hubs.filter(h=>h.userData.owner==='tray').length
+   state.rack=rack;state.returned=returned;state.linear=d;state.chain=b;state.returning=returning
+   signal(time,returning)
+   return rack
   }
   function enable(on){
    props.visible=!on;sim.visible=on
@@ -225,7 +304,7 @@ const Cycle=(()=>{
    else{abb.pose(homeA,open);kr.pose(homeK,open);slide.position.z=baseZ;lines.step(0,0,0,0,0)}
   }
   enable(false)
-  return {route,rigs,hubs,table,props,sim,lines,pick,put,take,slot,enable,update}
+  return {route,rigs,hubs,table,props,sim,lines,pick,put,take,slot,state,enable,update}
  }
- return {create,period,finish,ramp}
+ return {create,period,returnAt,finish,ramp,sort,back}
 })()
