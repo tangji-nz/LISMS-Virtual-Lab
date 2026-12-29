@@ -25,18 +25,18 @@ const photoFrames=[[0.9985789, -0.00771597, 0.05273177, 0.00747549, 0.99996075, 
  [-0.99920484, 0.01053298, -0.0384545, 0.01035065, 0.99993424, 0.00493731, 0.03850398, 0.00453535, -0.99924815]]
 const zones=[['Smart Manufacturing Cell','智能制造单元'],['AI & Analytics','人工智能与数据分析'],['Workshop','加工车间'],['Lab Entrance','实验室入口'],['DM Light Testbed','轻量化数字制造测试平台'],['Technician’s Office','技术员办公室']]
 spots.push(
- [-2.44,-4.995,'KUKA KR 10 R1100-2','The orange KR 10 R1100-2 is mounted on a KL 100 linear track between the conveyor and the lathe.','橙色 KR 10 R1100-2 配有 KL 100 直线滑轨，位于输送线和车床之间。','kuka'],
- [-4.753,-4.233,'ABB IRB 1300-11/0.9','The pedestal-mounted ABB faces the workpiece carrier on the curved conveyor.','左侧 ABB 安装在独立立柱上，末端朝向输送线上的工件托盘。','abb'],
- [-4.335,-6.626,'ABB · Window station','The second ABB stands by the diagonal brace near the window. Its exact model is unconfirmed.','靠窗斜撑附近的另一台 ABB 机械臂，具体型号尚未核实。'],
- [-1.791,-3.512,'Franka Research 3','The white collaborative arm is mounted on the teal assembly bench.','这台白色协作机械臂安装在蓝绿色框架的装配工作台上。','franka'],
- [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','Two carriers share the same one-way loop. The back half takes parts from ABB to KUKA. When the rack fills, the front half takes them back to ABB.','两个载具沿蛇形环线同向运行。分拣时，后半圈将工件从 ABB 运到库卡。分拣台满后，前半圈把工件送回 ABB。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[4.58,-3.61,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
+ [-2.44,-4.995,'KUKA KR 10 R1100-2','The KR 10 moves along the KL 100 track. It sorts gauged hubs into blue and orange rows and retrieves each hub once Franka has removed its plug.','库卡沿 KL 100 滑轨移动，将量孔后的轮毂按蓝、橙两色分行放置。回送时，等弗兰卡拆下防护塞，再取回轮毂。','kuka'],
+ [-4.753,-4.233,'ABB IRB 1300-11/0.9','ABB 01 transfers each hub from the lift to the loop. During recovery it returns each hub to its original numbered pallet.','立柱上的 ABB 01 将轮毂从顶升台转移到环线。回送时，它把每件轮毂放回原编号托盘。','abb'],
+ [-4.335,-6.626,'ABB · Window station','ABB 02 checks a reference ring, then lowers a simulated plug gauge into the centre bore at the rear bend. The exact arm model is unconfirmed.','靠窗的 ABB 02 先用标准环校验量规，随后在环线后弯停稳时检查轮毂中心孔。量规为仿真工装，该机械臂的具体型号尚未核实。'],
+ [-1.791,-3.512,'Franka Research 3','Franka picks a matching dust plug from the bench. The tray moves into reach and locks before insertion. Franka returns the plug to its socket before KUKA takes the hub back.','弗兰卡从工作台取出同号防护塞，等料台移到装配位并锁定后装入孔口。回送时先拆塞，库卡再取回轮毂。','franka'],
+ [-2.08,-6.95,'EMCO Concept TURN 155','The enclosed machine tool is part of the manufacturing cell. Its enclosure and console are reconstructed from multiple panoramas.','这台封闭式数控机床属于制造单元。机罩和控制面板由多张全景照片重建。'],[-3.65,-2.04,'Serpentine conveyor','Two carriers index around one loop. They stop together for the window-side ABB to check each bore. The front bend returns parts to the pallet lift.','两块载板沿同一条环线朝一个方向步进，量孔时同时停稳。回送时，轮毂经前弯送回上料端。'],[-2,7.53,'DM Light Testbed','Explore the monitoring station for tracking jobs, downtime and power consumption.','这里展示工单跟踪、停机监测与用电监测的工位。'],[2.03,6.65,'3D Printing','The workshop includes a simplified additive manufacturing bench.','加工车间内的简化增材制造工作台。'],[4.58,-3.61,'AI & Analytics','Computer workstations support analysis of manufacturing data. Display charts are illustrative.','计算机工位用于制造数据分析。屏幕图表为示意数据。'])
 const translatedTitles=['库卡 KR 10 R1100-2','ABB IRB 1300-11/0.9 机械臂','窗边 ABB 机械臂','弗兰卡研究型协作臂 FR3','数控车床','蛇形输送线','轻量化数字制造测试平台','三维打印','人工智能与数据分析']
 spots.push([.739,2.982,'3D Printer','The enclosed printer and its rolling cabinet stand beside the cell fence.','封闭式打印机和移动柜位于制造单元围栏旁。'])
 translatedTitles.push('三维打印机')
 spots.push([-6.32,-2.197,'ABB OmniCore C30','Two controllers with FlexPendant units.','两台控制器各配一台手持示教器。'],[-6.58,-4.8,'Linear conveyor','Four numbered pallets ride on twin belts. In the simulation, a pop-up transfer presents each pallet to ABB. On return, the belts index backwards one pallet at a time.','双带承托四个编号托盘。仿真中，顶升横移机构把托盘送到 ABB 取放位。回送时，直线输送机逐个托盘反向步进。'])
 translatedTitles.push('ABB 控制器','直线托盘输送线')
-spots.push([2.42,-3.07,'Sorting rack','The simulation uses four pockets with matching pallet numbers. A light marks the target pocket and turns green when occupied. KUKA takes part 04 back first, as its empty feed pallet is already at ABB.','仿真分拣台设有四个编号料位。指示灯按工件颜色预告取放位置，绿灯表示已占用。04 号空托盘正停在 ABB 工位，库卡从 04 号工件开始回送。'])
-translatedTitles.push('分拣台')
+spots.push([2.42,-3.07,'Sorting slide','The four-place slide shuttles between KUKA and Franka. Numbered pockets move together. KUKA waits for the slide to return before entering.','四个编号料位共用一个滑台，在库卡和弗兰卡之间往返。只有滑台回到分拣位后，库卡才能进入。'])
+translatedTitles.push('分拣滑台')
 const anchors=[[1.746,-3.69],[-.34,-2.982],[-.016,-5.121],[2.28,-2.25],[2.092,-5.2],[.66,-1],[2.19,5.04],[5.094,3.9],[6.94,-4.13],[4.007,-.192],[-1.285,-.97],[-1.517,-3.45],[2.42,-3.07]]
 spots.forEach((item,i)=>{item[0]=anchors[i][0];item[1]=anchors[i][1]})
 function equipmentName(s){return cn?translatedTitles[spots.indexOf(s)]:s[2]}
@@ -113,7 +113,7 @@ $('plan').onclick=()=>{
  $('officeJump').onclick=()=>{go(4);pos.set(-1.15,1.58,5.8);yaw=1.023;pitch=-.109;zone=5;labels()}
  dialog.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>go(+b.dataset.zone))
 }
-$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('The line runs continuously. Press P to follow the current part or return to your view. Space pauses or resumes the line. In follow mode, choose Sort or Return to jump to that leg. M opens the map, V switches to a panorama and R returns to camera 01.','产线自动循环运行。按 P 跟拍当前工件，再按一次回到原位。空格暂停或继续产线。跟拍时可直接点击分拣或回送，跳到该阶段。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('When all four slots fill, KUKA reloads the loop and ABB places each part on its original pallet. The simulated infeed indexes in reverse. Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details. G toggles multi-view Gaussian rendering on three robot arms.','四个分拣位满后，库卡将工件放回环线，ABB 将其放回原托盘，直线输送机按仿真设定反向步进。共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。G 开关三台机械臂的多视角高斯渲染。')+'</p>')
+$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('The line runs while you walk. Press P to follow it or return to your view. Space pauses or resumes production. In follow mode, pick Build or Return, then select a robot to jump to its operation. Green dots show which arms are working. Overview keeps the whole cell in view.','产线会在自由行走时持续运行。按 P 跟拍或回到原位，空格暂停或继续。跟拍时可选装配或回送，再点机械臂名称跳到相应工序。绿点表示该臂正在作业。点总览可同时观察四台臂。')+'</p><p>'+tr('ABB 01 loads each hub. ABB 02 gauges the bore, KUKA sorts by colour and Franka fits the numbered plug. The slide, gauges and plugs are simulated. After four hubs, Franka removes each plug and the line returns the hubs to their original pallets. M opens the map, V switches to a panorama, R returns to camera 01 and B restores your previous view. L toggles free look. F opens equipment details. G toggles Gaussian rendering.','ABB 01 上料，ABB 02 量孔，库卡按颜色分拣，弗兰卡装上同号防护塞。滑台、量规和防护塞为仿真工装。装满四件后，弗兰卡依次拆塞，产线将轮毂送回各自的原托盘。M 打开导航，V 切换实景，R 回到起点，B 回到原站位，L 切换自由环视，F 查看设备介绍，G 开关高斯渲染。')+'</p>')
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 if(!document.fullscreenEnabled)$('full').hidden=true
 // Inside-out sphere. At zero yaw the camera looks down -Z (u = .75).
@@ -374,8 +374,13 @@ function reveal(now){
   requestAnimationFrame(reveal);return
  }
  window.enterLab()
- if(autoPlay&&entryParams.get('leg')==='return')demo.seek(Cycle.returnAt)
- demo.boot(autoPlay,now)
+ const overview=entryParams.get('view')==='cell'&&!entryParams.has('station')
+ if(autoPlay){
+  if(entryParams.get('leg')==='return')demo.seek(Cycle.returnAt)
+  else if(overview)demo.seek(34.44)
+  demo.jump(entryParams.get('station'),true)
+ }
+ demo.boot(autoPlay,now,overview)
 }
 const firstDraw=performance.now()
 requestAnimationFrame(reveal)

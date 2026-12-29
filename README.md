@@ -1,10 +1,10 @@
 # LISMS Virtual Lab
 
-[自由行走](https://tangji-nz.github.io/LISMS-Virtual-Lab/) · [自动跟拍](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1) · [从满台回送开始看](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return)
+[四臂协同总览](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&view=cell) · [自由行走](https://tangji-nz.github.io/LISMS-Virtual-Lab/) · [自动跟拍](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1) · [满台回送](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return)
 
-进入后产线自动运行。按 **P** 或点右上角的**自动跟拍**即可跟随当前工件。再次切换会回到原来的站位和视角，产线继续运行。按**空格**或点暂停按钮可以停住产线，走近观察后再继续。
+进入后，四台机械臂共用同一条产线时钟。按 **P** 切换自由行走和跟拍，按**空格**暂停或继续。跟拍时点**总览**可同时看见两台 ABB、KUKA、Franka 和两条输送线。总览链接从第 34.44 秒进入，便于直接观察四臂交错作业。再次切换镜头会保留进度和倍速。
 
-[Explore the lab](https://tangji-nz.github.io/LISMS-Virtual-Lab/) or [follow a complete cycle](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1). The cell starts automatically. **P** switches between walking and following. **Space** pauses or resumes the line. When all four rack pockets fill, KUKA loads the empty carriers. The loop keeps moving in one direction. ABB returns each part to its numbered pallet and the simulated twin belts index backwards. This is a WebGL 2 simulation with no connection to physical equipment.
+[Explore the lab](https://tangji-nz.github.io/LISMS-Virtual-Lab/) or [watch all four robots](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&view=cell). ABB 01 loads the loop, ABB 02 checks each bore, KUKA sorts the hubs and Franka installs a matching plug. After four hubs the cell removes the plugs and returns everything to its original location. Press **P** to switch between the follow camera and walking. **Space** pauses or resumes production. Choose **Overview** to see the whole cell, or select any robot to jump to its operation. This WebGL simulation runs entirely in the browser.
 
 ## 参观与对照
 
@@ -19,41 +19,41 @@
 | V，B | 切换同视角 360° 照片，恢复对齐前的站位 |
 | F，G | 查看面前的设备卡，开关机械臂的多视角高斯细节 |
 | P，空格 | 切换自由行走与跟拍，暂停或继续产线 |
-| 进度条、倍速、分拣、回送 | 跟拍时拖到任意动作，选择 0.5、1、1.5 或 2 倍速度，或直接切换到对应工序的起点 |
+| 进度条、倍速、装配、回送 | 跟拍时拖到任意动作，选择 0.5、1、1.5 或 2 倍速度，或直接切换到对应工序的起点 |
 
 全景只能从原机位观看。在其他位置按 V 会对齐到附近的机位，保留方向、俯仰和视野角。06 位于横移机构后方，07 位于输送环内。可点“返回通道”离开。07 也可以直接用移动键或摇杆返回。车间门靠近时会自动打开，便于连贯地漫游。实景照片保留拍摄时的原貌。查看全景时，仿真时间继续推进。进入跟拍会收起全景。跟拍时可拖动或用滚轮暂时调整视角，移动键可直接切回行走。
 
-## 126 秒的连续循环
+## 四臂生产循环
 
-### 前 63 秒 · 分拣
+一轮 150 秒。四件轮毂和四个防护塞各有固定编号，颜色决定分拣行，编号决定具体料位。绿点表示工位正在执行动作，多盏同时亮起代表并行作业。先选装配或回送，再点机械臂名称，就能跳到它在该段的近景。暂停时也可逐个查看。
 
-每批有两件蓝色和两件橙色工件。两条线按工位节拍启停。ABB 处理下一件时，KUKA 可以同步处理上一件。以下是首件的时间，下一件间隔约 13.4 秒。
+| 工位 | 装配段 · 0 至 77 秒 | 回送段 · 77 至 150 秒 |
+| --- | --- | --- |
+| 直线端 ABB 01 | [从顶升横移台取件，装至环线](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&station=abb1) | [从环线取回轮毂，放回原托盘](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return&station=abb1) |
+| 靠窗 ABB 02 | [在后弯用通规检查中心孔](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&station=abb2) | [用标准环复核量规](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return&station=abb2) |
+| KUKA KR 10 R1100-2 | [沿滑轨移动，按颜色分行放置](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&station=kuka) | [取走已拆塞的轮毂，放回环线](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return&station=kuka) |
+| Franka Research 3 | [从工具台取同号防护塞，插入孔口](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&station=franka) | [逐件拆塞，送回同号料座](https://tangji-nz.github.io/LISMS-Virtual-Lab/?demo=1&leg=return&station=franka) |
+
+### 首件如何经过四个工位
+
+下一件每隔 14 秒开始。前后两只载具沿蛇形环线同向步进，共用一个停靠节拍。
 
 | 时间 | 动作 |
 | --- | --- |
-| 0–3.18 秒 | 双带输送机定位，顶升台抬起托盘，横移叉从侧面接料并送入 ABB 工作范围 |
-| 3.18–7.89 秒 | ABB 夹紧、垂直提起、转向并放到蛇形环线的载具上。空托盘退回直线输送机 |
-| 7.89–15.39 秒 | 环线按实际曲线长度推进半圈。相对的空载具同时返回上料点 |
-| 15.39–19.88 秒 | KUKA 取件，配合滑轨将工件移至对应颜色的空料位，再松开夹爪 |
-| 19.88–22.55 秒 | 夹具抬起，机械臂与滑台复位。料位指示灯显示已落位 |
+| 0–7.89 秒 | 直线输送机进料，横移叉接住抬起的托盘。ABB 01 取件并放到环线。同时，窗边 ABB 02 在标准环上做首次校验。 |
+| 7.89–15.12 秒 | ABB 02 先在高处对位。12.18 秒环线停稳，量规垂直进入孔口。到达预定深度并对中后，指示灯转绿。量规抬起后环线才继续。 |
+| 15.12–25.51 秒 | 环线抵达另一侧。KUKA 抓起轮毂，移至蓝色行的 01 位。Franka 同时准备 01 号塞。 |
+| 25.58–32.55 秒 | KUKA 退出后，四位滑台斜移约 38 厘米并停稳。Franka 将防护塞插入中心孔，松爪并直线上抬，滑台回位。 |
 
-### 后 63 秒 · 回送
+### 满台回送
 
-04 号空托盘在最后一次分拣后正好停在顶升工位。因此按 **04 → 03 → 02 → 01** 的顺序回送，每件都能回到原托盘。工件、分拣位和直线托盘上的编号相互对应。桌面端小地图上的蓝点和橙点表示工件的当前位置。
+四个料位装配完毕后，按 04、03、02、01 的顺序回送。04 号空托盘还停在顶升台，这样不用另设托盘缓存区。Franka 取下防护塞，滑台退回 KUKA 一端。KUKA 接走轮毂时，Franka 可同时归还防护塞。环线经前弯回到 ABB 01，轮毂落回同号托盘后，直线双带反向步进。末件归位时，所有工件、塞子、载具、夹爪和镜头与下一轮的起点衔接。
 
-| 回送开始后 | 04 号工件的路线 |
-| --- | --- |
-| 0–3 秒 | 分拣台满位，KUKA 沿滑轨移动，夹住 04 号工件 |
-| 3–7.16 秒 | KUKA 放到环线空载具上，松开夹爪并退出 |
-| 7.16–14.66 秒 | 载具保持原方向，沿前弯绕到 ABB，另一只空载具到达 KUKA |
-| 14.66–18.83 秒 | 空托盘顶升并横移到位，ABB 取回工件并放在定位销上 |
-| 18.83–22.73 秒 | 夹具退出，托盘横移、下降，双带反向步进。最后一件回送时多退回原来的进料距离 |
+**设计取舍**　用小滑台把工件送到 Franka 触及的范围，保留全景中的机械臂底座位置，也无需在过道增加回送带。代价是装配与回送共用设备，按批次切换。循环适合反复演示工序，回送和拆塞用于复位，实际出货产线可在装配后转到包装工位。
 
-两台机械臂可以交错作业。环线每轮累计运行四圈。最后一块托盘就位时，工件、夹爪、滑轨、载具和镜头均与下一轮的起点衔接。页面只用一个时钟。切换镜头不会重放或漏掉一件产品。浏览器将标签页置于后台时可停止绘制，返回后按经过的时间显示当前工序。暂停时则保留原进度。
+**工艺参考**　量孔工位参考 DIATEST 的[机器人自动测量](https://www.diatest.com/en/products/automated-measurement-and-complex-measurment-solutions/robot-supported-automatic-measurement/)及[量规技术手册](https://www.diatest.com/fileadmin/user_upload/Downloads/Produkte/en/DT_BMD-Tech-Hdb-EN_250417_online.pdf#page=27)。FR3 关节角和速度的基础检查使用 [Franka FCI 的关节参数](https://frankarobotics.github.io/docs/robot_specifications.html)。输送工序参考了 Dorner 的[顶升横移机构](https://www.dornerconveyors.com/wp-content/uploads/2025/10/Dorner_ERT_150_Man_1025a.pdf#page=22)和[可逆输送单元](https://www.dornerconveyors.com/wp-content/uploads/2025/10/Dorner_ERT_150_Man_1025a.pdf#page=8)。
 
-**设计取舍**　复用环线另一半和原有空托盘，通道里无需额外架设回送带。代价是同一对机械臂要承担两次搬运，分拣与回送分批执行。输送工序参考了 Dorner 的[顶升横移机构](https://www.dornerconveyors.com/wp-content/uploads/2025/10/Dorner_ERT_150_Man_1025a.pdf#page=22)和[可逆输送单元](https://www.dornerconveyors.com/wp-content/uploads/2025/10/Dorner_ERT_150_Man_1025a.pdf#page=8)。
-
-**仿真边界**　顶升横移机构、夹具、工件、载具定位件、状态灯及四位分拣台为虚拟产线增设。双带可反向运行属于仿真假设，尚未核实现场设备是否支持。颜色和顺序由程序预设。动画不连接现场控制器，未模拟载荷、摩擦、传感器延迟及安全联锁。所有尺寸和轨迹只供可视化，不能用来下发作业或确认现场安全。
+**仿真边界**　顶升横移机构、量规、标准环、夹具、轮毂、塞子、指示灯和分拣滑台是演示工装。窗边 ABB 的型号未经确认，使用同系列替代网格。双带反向运行是仿真假设。工件为预设合格件，检测展示通规对中和插入深度，不输出真实孔径。动画按几何和时序计算，未连接实机控制器，也未模拟不合格件分流、载荷、摩擦、传感器延迟和安全联锁。尺寸及轨迹仅供可视化，不能用于下发作业或判断现场安全。
 
 ## 照片与三维场景的对应关系
 
@@ -73,9 +73,9 @@
 
 ## 维护与测试
 
-`placement.js`、`architecture.js`、`installation.js`、`refinements.js` 和 `instruments.js` 定义布局与设备细节。`mechanics.js` 读取 `models/joints.js` 中的局部关节轴、网格区间和表面遮蔽。`line.js` 与 `production.js` 共用一条时间轴。`demo.js` 控制跟拍和播放。`walk.js` 负责机位、全景和交互。
+`placement.js`、`architecture.js`、`installation.js`、`refinements.js` 和 `instruments.js` 定义布局与设备细节。`mechanics.js` 读取 `models/joints.js` 中的局部关节轴、网格区间和表面遮蔽。`line.js`、`production.js` 与 `stations.js` 共用一条时间轴。`demo.js` 控制整线总览、跟拍和播放。`walk.js` 负责机位、全景和交互。
 
-用 Node.js 运行 `node tests/cycle.cjs`，无需安装依赖。测试每 5 毫秒采样，检查关节数值、夹爪朝向、工件与载具对齐、32 次交接、双带换向、环线方向、四个料位、进料灯、乱序拖动与循环衔接。另以四种画面比例检查跟拍取景和首尾机位。浏览器还需单独验证画面、设备性能及切换全景。低性能设备可使用 [关闭局部高斯层的版本](https://tangji-nz.github.io/LISMS-Virtual-Lab/?mesh)。
+用 Node.js 运行 `node tests/cycle.cjs`，无需安装依赖。测试每 5 毫秒采样，检查关节数值、夹爪朝向、工件与载具对齐、48 次交接（轮毂 32 次、防护塞 16 次）、两次标准环校验、四次量孔、插入方向、滑台避让、双带换向、环线方向、四个料位、进料灯、乱序拖动与循环衔接。另以五种窗口尺寸检查总览中的工具和工件是否可见，以及跟拍取景和首尾机位。浏览器还需单独验证画面、设备性能及切换全景。低性能设备可使用 [关闭局部高斯层的版本](https://tangji-nz.github.io/LISMS-Virtual-Lab/?mesh)。
 
 GitHub Pages 从 `main` 分支根目录发布。保留 `.nojekyll`、资源、源文件和所有许可证。修改脚本后更新 `index.html` 中的资源版本号以刷新缓存。
 
