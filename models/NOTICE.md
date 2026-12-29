@@ -26,3 +26,7 @@ python convert.py abb
 ```
 
 Keep the source directory and all notices with the distribution.
+
+## joints.js
+
+The December 2026 articulated viewer keeps the original packed meshes and adds a companion file with per-link vertex mappings, fitted pivots and baked local surface occlusion. Each portion of this companion data is distributed under the same terms as its corresponding robot above. The animation, tooling and slide travel are for visualization only.

@@ -10,7 +10,7 @@ function localizedTexture(w,h,paint){
 }
 function surface(name,repeats,color,strength,metalness=0,roughness=.77){
  function load(kind){
-  const t=new T.TextureLoader().load(surfaceImages[name+kind])
+  const t=new T.TextureLoader().load(name==='Terrazzo001'&&kind==='Color'?captured.floor:surfaceImages[name+kind])
   if(kind==='Color')t.colorSpace=T.SRGBColorSpace
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy())
   t.repeat.set(...repeats);return t
@@ -31,67 +31,16 @@ function surface(name,repeats,color,strength,metalness=0,roughness=.77){
  return mat
 }
 function buildSurfaces(){
- const ground=new T.Mesh(new T.PlaneGeometry(20,18),surface('Terrazzo001',[22,20],0xf4f2ef,.023,.03,.34))
- ground.material.color.multiplyScalar(1.06);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.z=1;scene.add(ground)
+ const ground=new T.Mesh(new T.PlaneGeometry(17,15),surface('Terrazzo001',[19,17],0xf4f2ef,.023,.03,.34))
+ ground.material.color.multiplyScalar(1.06);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.set(3.55,0,.13);scene.add(ground)
  const metal=surface('Metal032',[.92,.92],0xffffff,.074,.54,.22)
  metal.color.multiplyScalar(1.55)
  const plaster=surface('Plaster001',[.54,.54],0xfffcf8,.12)
  plaster.color.multiplyScalar(1.18)
  const timber=surface('Wood049',[.79,.82],0xffffff,.25,0,.39)
  timber.color.multiplyScalar(1.7)
- return {plaster,timber,metal,cloth:surface('Fabric030',[1.7,1.7],0xb7c2cf,.64),ceiling:surface('Plaster001',[.95,.95],0xfffdfb,.13)}
+ return {plaster,timber,metal,cloth:surface('Fabric030',[1.7,1.7],0x7b8086,.64),ceiling:surface('Plaster001',[.95,.95],0xfffdfb,.13)}
 }
-
-// One closed centreline for the slats, edge rails, collision and workpiece carrier.
-// The inward bend beside the front ABB and outward sweep at the rear follow 0068/0069.
-function buildBelt(){
- const path=new T.CatmullRomCurve3([
-  [-4.23,-3.32],[-4.17,-3.58],[-3.84,-3.96],[-3.79,-4.2],[-3.87,-4.47],
-  [-4.17,-4.84],[-4.23,-5.16],[-4.23,-5.68],[-4.06,-6.09],[-3.65,-6.26],
-  [-3.24,-6.09],[-3.07,-5.68],[-3.07,-5.15],[-3.07,-4.15],[-3.07,-3.13],
-  [-3.07,-2.62],[-3.24,-2.21],[-3.65,-2.04],[-4.06,-2.21],[-4.23,-2.62]
- ].map(([x,z])=>new V(x,0,z)),true)
- path.arcLengthDivisions=1400
- const n=Math.ceil(path.getLength()/.042)
- const strip=[],shade=[]
- function edge(t,dx,h){
-  t=(t+1)%1
-  let p=path.getPointAt(t),d=path.getTangentAt(t)
-  return [p.x+d.z*dx,h,p.z-d.x*dx]
- }
- function quad(a,b,c,d,color){
-  strip.push(...a,...b,...c,...a,...c,...d)
-  let col=new T.Color(color)
-  for(let j=0;j<6;j++)shade.push(col.r,col.g,col.b)
- }
- for(let i=0;i<n;i++){
-  let l=i/n,r=(i+1)/n,a=(i+.035)/n,b=(i+.965)/n
-  quad(edge(l,-.197,.868),edge(l,.197,.868),edge(r,.197,.868),edge(r,-.197,.868),0xb6b0a5)
-  quad(edge(a,-.194,.883),edge(a,.194,.883),edge(b,.194,.883),edge(b,-.194,.883),i%3?0xfff9eb:0xf4efe5)
-  for(let side of [-1,1]){
-   let u=side*.198
-   quad(edge(l,u,.88),edge(r,u,.88),edge(r,u,.758),edge(l,u,.758),0xb9bdc1)
-   quad(edge(l,u,.785),edge(r,u,.785),edge(r,u,.766),edge(l,u,.766),0x666f76)
-  }
-  let p=path.getPointAt(l)
-  if(i%3===0)block(p.x,p.z,.346,.346)
-  if(i%16===0){
-   rod([p.x,0,p.z],[p.x,.798,p.z],.057,steel)
-   rod([p.x,.01,p.z],[p.x,.034,p.z],.147,steel)
-   shadow(p.x,p.z,1.45,1.45)
-  }
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(strip,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(shade,3))
- geo.computeVertexNormals()
- scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.31})))
- return function(t){
-  let u=(t/39000)%1,d=path.getTangentAt(u)
-  pallet.position.copy(path.getPointAt(u));pallet.rotation.y=Math.atan2(d.x,d.z)
- }
-}
-
 function pane(x,y,z,w,h,d){
  const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:0xbcb49d,opacity:.45,transparent:true,depthWrite:false,roughness:.075,metalness:.87,envMapIntensity:1.55}))
  m.position.set(x,y,z);m.userData.observation=Math.min(w,d)<.06;scene.add(m)
@@ -120,7 +69,7 @@ function pc(x,z,top=.78,angle=0,active=false){
  part(0,.026,0,.32,.025,.21,ink);part(0,.203,0,.042,.384,.045,steel)
  part(0,.406,0,.745,.441,.046,ink)
  if(active)plane(x+s*.024,top+.408,z+c*.024,.706,.392,screen,angle)
- else part(0,.407,.025,.7,.394,.006,0x171c20)
+ else part(0,.407,.025,.7,.394,.006,0x202125)
  part(0,.018,.305,.417,.027,.153,ink)
  for(let i=0;i<5;i++)part(0,.034,.257+i*.023,.399,.006,.014,0x44494d)
  part(.292,.022,.302,.064,.04,.101,ink)
@@ -136,25 +85,7 @@ function tote(x,y,z,w,d,color){
  box(x,y+.083,z+d/2,.147,.06,.007,white)
 }
 function buildRooms(){
- // Entrance left, room seen through the glazing in 0058. Leave the door slid open.
- wall(-8.6,5.54,2.8,.14);wall(-6.158,5.54,.296,.14)
- for(let [h,height] of [[.58,1.16],[2.997,1.107]])box(-6.747,h,5.54,.916,height,.14,'plaster')
- for(let h of [1.16,2.44])box(-6.747,h,5.54,1.014,.069,.18,ink)
- for(let x of [-7.226,-6.279])box(x,1.8,5.54,.069,1.31,.18,ink)
- block(-6.747,5.54,.979,.16);pane(-6.747,1.8,5.54,.914,1.25,.038)
- wall(-6.01,5.691,.14,.302);wall(-6.01,9.77,.14,.46)
- for(const z of [5.84,8.16,9.53]){
-  box(-6.01,1.31,z,.131,2.62,.094,ink);block(-6.01,z,.13,.094)
- }
- box(-6.01,2.61,7.686,.127,.12,3.78,ink)
- box(-6.01,3.11,7.686,.14,.9,3.78,'plaster')
- pane(-6.01,1.31,7,.033,2.49,2.32)
- block(-6.01,7,.083,2.32);box(-6.01,.091,7,.112,.179,2.32,ink)
- // Open black framed glass door against the inner side of the entrance.
- pane(-6.544,1.28,9.52,1.3,2.46,.044)
- for(let x of [-7.16,-5.93])box(x,1.28,9.52,.071,2.55,.076,ink)
- for(let h of [.06,2.53])box(-6.55,h,9.52,1.31,.081,.076,ink)
- box(-7,1.13,9.46,.22,.036,.05,steel);block(-6.54,9.52,1.3,.07)
+ workshopFrame('tech',null,()=>{
  bench(-7.94,6.93,3.27,1.04,true)
  pc(-8.74,6.77,.78,.12,true);pc(-7.89,6.77,.78,-.17)
  officeChair(-8.44,7.91,.16)
@@ -164,24 +95,14 @@ function buildRooms(){
   box(x,1.06,9.49,.724,2.12,.66,0xecebe1);block(x,9.49,.724,.66)
   box(x+.25,1.08,9.14,.034,.195,.054,ink);box(x,1.756,9.155,.233,.089,.014,white);tote(x,2.127,9.45,.632,.55,steel)
  }
+ })
+ workshopFrame('shelf',null,()=>{
  for(let z of [6.69,7.22]){box(-5.63,.424,z,.57,.827,.51,yellow);block(-5.63,z,.57,.51);box(-5.33,.67,z,.045,.101,.075,ink)}
  box(-5.64,.86,6.955,.609,.056,1.061,ink)
- // One shared partition. Four wall sections frame a real sightline through the workshop window.
- const wx=-1.56
- wall(wx,6.39,.147,.78);wall(wx,9.68,.147,.64)
- for(let [h,height] of [[.56,1.12],[2.961,1.178]])box(wx,h,8.07,.147,height,2.58,'plaster')
- block(wx,8.07,.147,2.58)
- for(let h of [1.12,2.37])box(wx,h,8.07,.181,.082,2.68,ink)
- for(let z of [6.79,9.35])box(wx,1.747,z,.18,1.324,.084,ink)
- pane(wx,1.746,8.07,.04,1.205,2.51)
- // The workshop has one observation wall facing the open AI floor (0027/0071/0072).
- wall(1.054,6,5.228,.15);wall(6.836,6,.928,.15);wall(9.6,6,.8,.15)
- for(let [h,height] of [[.57,1.14],[2.995,1.11]])box(5.02,h,6,2.704,height,.15,'plaster')
- for(let h of [1.14,2.44])box(5.02,h,6,2.753,.069,.182,ink)
- for(let x of [3.68,6.36])box(x,1.79,6,.067,1.35,.18,ink)
- pane(5.02,1.79,6,2.61,1.27,.038);block(5.02,6,2.704,.15)
- box(5.02,1.275,5.95,2.603,.117,.016,blue)
+ })
+ workshopFrame('dm',null,()=>{
  bench(-2.24,7.89,1.16,3.64,false,.845)
+ })
  // Opposite side of the same wall, workshop bench and vice.
  workshopFrame('bench',null,()=>{
  bench(-.858,8.05,1.17,3.68,true,.902)
@@ -202,42 +123,27 @@ function buildRooms(){
 }
 
 function buildAnalytics(){
- // Work islands and the row of monitors at the blinds, from 0026/0027/0030.
- for(let x of [3.102,6.39]){
-  bench(x,-6.98,2.58,1.15)
-  for(let j=-1;j<=1;j++)pc(x+j*.776,-7.11,.78,-j*.23,j===0&&x<4)
-  officeChair(x-.18,-5.97,-.19)
-  box(x,.44,-7.22,2.2,.069,.055,steel)
-  box(x,1.848,-7.705,3.23,2.38,.035,'cloth')
- }
  workshopFrame('island',null,()=>{
  for(let z of [-3.55,-2.57]){
   const other=z< -3
   bench(3.13,z-(other?.089:0),2.384,other?1.128:.95,false)
   for(let i of [-1,1]){
-   pc(3.13+i*.524,z+(-.21),.78,other?Math.PI:0,!other&&i===-1)
-   officeChair(3.13+i*.544,z+(other?-.999:.896),(other?Math.PI:0)+i*.144)
+   if(!other)pc(3.13+i*.524,z-.21,.78,0,false)
+   officeChair(3.13+i*(other?.403:.624),z+(other?-.882:.831),(other?Math.PI:0)+i*.163)
   }
  }
- tote(3.196,.791,-3.484,.373,.391,0xcd8e4c)
+
 
  })
- for(let x of [8.15,8.93])for(let z of [-7.544,-6.42])box(x,1.072,z,.045,2.15,.045,ink)
- for(let h of [.16,.53,1.07,2.13])box(8.54,h,-6.983,.82,.044,1.158,ink)
- tote(8.54,1.095,-7.12,.677,.7,steel)
- // Projection wall split desks and a compact lab arm.
+ workshopFrame('east',null,()=>{
  for(let z of [-3.31,-.23]){
   bench(9.26,z,1.05,2.649)
   for(let u of [-.52,.52])if(z> -2||u<0)pc(9.46,z+u+(z> -2?.312:0),.78,-Math.PI/2)
-  officeChair(8.281,z,-Math.PI/2)
+  officeChair(8.355,z+.176,-Math.PI/2+.11)
  }
  box(9.238,.801,-2.394,.87,.04,.084,steel)
- // Wall clock and black-framed printer enclosure.
- rod([5.141,2.793,5.907],[5.141,2.793,5.82],.183,ink)
- rod([5.141,2.793,5.82],[5.141,2.793,5.809],.156,white)
-
+ })
 }
-
 // Small items grouped by workstation. Tubes follow open cables and coiled leads.
 function addWorktopDetails(){
  function lead(points,r=.008,c=ink){
@@ -261,6 +167,7 @@ function addWorktopDetails(){
   rod([x-.087,y+.36,z],[x+.155,y+.554,z],.014,ink)
   box(x+.174,y+.547,z,.175,.052,.116,white)
  }
+ workshopFrame('tech',null,()=>{
  // Tools and storage visible through the technician's office door.
  light(-7.596,6.684,.78);light(-9.32,7.06,.78)
  tools(-7.925,.78,7.147);spool(-7.147,.78,6.654,.113,orange)
@@ -270,6 +177,8 @@ function addWorktopDetails(){
  }
  block(-9.788,7.468,.34,2.238)
  for(let z of [6.537,8.38])box(-9.896,1.67,z,.065,1.49,.066,ink)
+ })
+ workshopFrame('east',null,()=>{
  // Bench-top test leads and storage, projector wall.
  lead([[9.11,.822,-2.44],[8.86,.81,-2.78],[8.82,.837,-2.23],[9.23,.854,-2.07],[9.21,1.217,-2.43],[9.13,1.21,-2.42]],.013)
  tools(8.819,.781,-3.049);spool(9.114,.781,-1.262,.075,ink)
@@ -279,6 +188,7 @@ function addWorktopDetails(){
  }
  box(9.273,.798,-.687,.468,.038,1.174,0xccccca)
  for(let j=0;j<4;j++)box(9.24,.831,-1.106+.161*j,.114,.04,.113,ink)
+ })
  workshopFrame('bench',null,()=>{
  // A small electronics tray, drill rack and tool boards.
  for(let j=0;j<3;j++){
@@ -295,8 +205,7 @@ function addWorktopDetails(){
  for(let j=0;j<4;j++)spool(-.71,.91,6.552+.172*j,.073,[yellow,blue,teal,orange][j])
 
  })
- // Controls, display cables, supply bins, shelves and the corridor trolley.
- workshopFrame('front',null,()=>{
+ workshopFrame('frontBins',null,()=>{
  for(let i=0;i<3;i++){
   let x=-2.427+i*.374
   for(let j=0;j<3;j++)tote(x,.13+j*.329,.53,.341,.42,yellow)
@@ -306,8 +215,8 @@ function addWorktopDetails(){
  block(-2.053,.521,1.169,.47)
  for(let x of [-2.606,-1.5])for(let z of [.338,.726])rod([x-.02,.048,z],[x+.02,.048,z],.046,ink)
  for(let j=0;j<3;j++)box(-2.053,.308+j*.329,.32,1.151,.045,.037,steel)
-
  })
+ workshopFrame('kiosk',null,()=>{
  // Yellow mobile units visible beyond the assembly station.
  for(let z of [-2.443,-1.64]){
   box(-.479,.397,z,.548,.72,.673,yellow)
@@ -316,13 +225,6 @@ function addWorktopDetails(){
   for(let x of [-.69,-.27])rod([x-.024,.051,z+.267],[x+.024,.051,z+.267],.051,ink)
   block(-.479,z,.55,.679)
  }
- for(let x of [1.096,3.13]){
-  
-  
-  for(let z of [5.352,5.664])rod([x-.021,.077,z],[x+.021,.077,z],.073,ink)
- }
- box(2.11,.196,5.49,2.157,.043,.385,steel)
- 
  // Teal station side frame and overhead camera mount.
  box(-.739,1.18,-2.504,.105,2.351,.097,teal)
  for(let j=0;j<5;j++){
@@ -330,19 +232,5 @@ function addWorktopDetails(){
   lead([[-.903+j*.014,1.412,-2.684-j*.069],[x+.025,1.343,-2.574],[x-.025,.99,-2.361],[x-.29,.948,-2.49]],.009,[ink,teal,steel,yellow,ink][j])
  }
  for(let j=0;j<3;j++)lead(Array.from({length:25},(_,i)=>[-.522+.167*Math.cos(i*Math.PI/12),1.65+.202*Math.sin(i*Math.PI/12),-2.34+j*.02]),.009,0xcfc8ae)
- rod([-3.602,3.5,-3.628],[-3.602,2.577,-3.628],.018,steel)
- box(-3.6,2.559,-3.627,.197,.109,.11,ink)
- rod([-3.622,2.535,-3.623],[-3.622,2.435,-3.623],.042,ink)
+ })
 }
-
-
-
-
-
-
-
-
-
-
-
-

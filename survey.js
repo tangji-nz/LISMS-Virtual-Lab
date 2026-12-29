@@ -20,6 +20,7 @@ function buildSurvey(){
   batch(cube,c,(l+r)*.5,mid,depth(mid,off-thick*.5),r-l,(t-b)*Math.hypot(1,slope),thick/Math.hypot(1,slope),new T.Quaternion().setFromAxisAngle(new V(1,0,0),-Math.atan(slope)))
  }
  const back=-7.84,mid=(L+R)*.5
+ workshopFrame('cnc',verts,()=>{
  block(mid,(back+depth(B,step))/2,R-L,depth(B,step)-back)
  shadow(mid,-7,3.1,2.12)
  box(mid,Y/2,-7.17,R-L-.08,Y,1.184,ink)
@@ -75,7 +76,22 @@ function buildSurvey(){
  box(L-.085,1.201,-6.82,.17,.318,.47,gray)
  patch('hopper',[[L-.173,1.358,-7.054],[L-.173,1.358,-6.587],[L-.173,1.043,-6.587],[L-.173,1.043,-7.054]])
  box(L-.067,1.22,-6.566,.09,.153,.058,ink)
-
+  // Individual stamped keys and brushed bezels on the operator console.
+ for(let j=0;j<6;j++)for(let i=0;i<9;i++){
+  const u=.61+i*.0395,v=.161+j*.04
+  if(j===5&&i>3)continue
+  const x=x0+u*(x1-x0),h=t-v*(t-b)
+  // the key faces retain their original photographic legends
+  const dx=.012,dy=.011
+  slab(x-dx,x+dx,h+dy,h-dy,step+.03,.008,gray)
+  front('panel',x-dx,x+dx,h+dy,h-dy,step+.032,[u-.018,v-.018,u+.018,v+.018])
+ }
+ for(let i=0;i<3;i++){
+  const angle=i*2.094
+  box(M-.226,1.394+.052*Math.cos(angle),-6.582+.052*Math.sin(angle),.052,.018,.025,ink)
+ }
+ })
+ workshopFrame('racks',verts,()=>{
  // Paired open-frame racks, fitted from rays in 01, 07 and 12.
  for(const z of [-1.317,-2.197]){
   const x=-6.323
@@ -109,7 +125,8 @@ function buildSurvey(){
    // Controller hardware is assembled in calibration.js
   }
  }
-
+ })
+ workshopFrame('benchArm',verts,()=>{
  // Assembly fixture and interface box. Positions independently triangulated in J and K.
  patch('pcb',[[-1.316,1.166,-2.898],[-1.17,1.166,-2.898],[-1.17,1.015,-2.898],[-1.316,1.015,-2.898]])
  const cab=[[-.97,1.766,-3.016],[-.865,1.794,-2.65],[-.839,1.454,-2.657],[-.957,1.459,-3.01]]
@@ -122,6 +139,25 @@ function buildSurvey(){
  }
  patch('drive',backing)
  box(-.759,1.621,-2.791,.099,.144,.467,steel)
+ // Dual spur wheels and the assembly fixture terminals.
+ for(let i=0;i<2;i++){
+  const u=-1.227+i*.107,v=-3.009
+  rod([u,1.212,v],[u,1.244,v],.051,yellow)
+  for(let j=0;j<18;j++){
+   const a=j*Math.PI/9
+   box(u+.052*Math.cos(a),1.228,v+.052*Math.sin(a),.009,.032,.01,yellow,-a)
+  }
+  rod([u,1.24,v],[u,1.252,v],.009,steel)
+ }
+ // Small indexed tray and starter beneath the controller.
+ box(-1.102,1.02,-1.91,.128,.056,.11,yellow)
+ rod([-1.102,1.043,-1.91],[-1.102,1.094,-1.91],.029,red)
+ box(-1.155,1.016,-2.16,.104,.052,.085,steel)
+ wire(ink,.007,[-1.071,1.017,-1.882],[-1.02,1.012,-1.933],[-.998,1.021,-2.072],[-.984,.949,-2.005],[-.981,.556,-1.959])
+ box(-1.273,.998,-2.225,.192,.005,.286,0xf5f6f3,.26)
+ rod([-1.307,1.006,-2.308],[-1.208,1.006,-2.186],.006,0x485069)
+ })
+ workshopFrame('control',verts,()=>{
  // Teach pendant and stop station on the fixed post adjacent to the open gate.
  box(.338,1.24,-4.976,.094,.321,.238,ink)
  box(.265,1.23,-4.976,.059,.228,.054,steel)
@@ -133,20 +169,8 @@ function buildSurvey(){
  block(.255,-4.976,.166,.151)
  box(.267,1.186,-5.22,.025,.166,.153,white)
  patch('ear',[[.283,1.266,-5.148],[.283,1.266,-5.294],[.283,1.105,-5.294],[.283,1.105,-5.148]])
-  // Individual stamped keys and brushed bezels on the operator console.
- for(let j=0;j<6;j++)for(let i=0;i<9;i++){
-  const u=.61+i*.0395,v=.161+j*.04
-  if(j===5&&i>3)continue
-  const x=x0+u*(x1-x0),h=t-v*(t-b)
-  // the key faces retain their original photographic legends
-  const dx=.012,dy=.011
-  slab(x-dx,x+dx,h+dy,h-dy,step+.03,.008,gray)
-  front('panel',x-dx,x+dx,h+dy,h-dy,step+.032,[u-.018,v-.018,u+.018,v+.018])
- }
- for(let i=0;i<3;i++){
-  const angle=i*2.094
-  box(M-.226,1.394+.052*Math.cos(angle),-6.582+.052*Math.sin(angle),.052,.018,.025,ink)
- }
+ })
+ workshopFrame('kiosk',verts,()=>{
  // The upper instrument and yellow mobile cabinet seen across the assembly station.
  const x=-.479,z=-1.64
  box(x,1.018,z,.499,.391,.477,white)
@@ -163,34 +187,15 @@ function buildSurvey(){
  box(x,1.584,z+.032,.532,.303,.009,0x15191e,-.19)
  box(x,1.231,z+.17,.343,.032,.097,ink)
  patch('keys',[[x-.168,1.249,z+.123],[x+.168,1.249,z+.123],[x+.168,1.249,z+.217],[x-.168,1.249,z+.217]])
- // Dual spur wheels and the assembly fixture terminals.
- for(let i=0;i<2;i++){
-  const u=-1.227+i*.107,v=-3.009
-  rod([u,1.212,v],[u,1.244,v],.051,yellow)
-  for(let j=0;j<18;j++){
-   const a=j*Math.PI/9
-   box(u+.052*Math.cos(a),1.228,v+.052*Math.sin(a),.009,.032,.01,yellow,-a)
-  }
-  rod([u,1.24,v],[u,1.252,v],.009,steel)
- }
- // Small indexed tray and starter beneath the controller.
- box(-.935,1.02,-2.615,.128,.056,.11,yellow)
- rod([-.935,1.043,-2.615],[-.935,1.094,-2.615],.029,red)
- box(-1.069,1.016,-2.698,.104,.052,.085,steel)
- // Printed case and fitted lid beside the rack, just inside the guarded area.
- for(let i=0;i<2;i++){
-  const a=-6.72+i*.324
-  box(a,.215,-3.46,.311,.415,.453,0xae8053)
-  box(a,.427,-3.46,.057,.011,.447,0xc79a6b)
-  box(a,.319,-3.232,.122,.072,.007,white)
- }
- block(-6.558,-3.46,.642,.453)
-
+ })
+ workshopFrame('backdrop',verts,()=>{
   // Rear instrument enclosure and the two-wheel unit visible behind the turner.
  box(-1.287,1.118,-7.761,1.019,2.236,.148,ink)
  box(-1.287,1.118,-7.677,.954,2.162,.026,0xc4965c)
  for(let i=0;i<7;i++)box(-1.572+i*.073,2.131,-7.656,.024,.038,.013,ink)
  for(let h of [1.23,1.351,1.507])box(-.884,h,-7.646,.18,.065,.036,steel)
+ })
+ workshopFrame('wheels',verts,()=>{
  box(-.574,.222,-7.07,.438,.058,.244,ink)
  for(let x of [-.826,-.321]){
   rod([x-.063,.224,-7.07],[x+.063,.224,-7.07],.226,ink)
@@ -210,6 +215,7 @@ function buildSurvey(){
  rod([-.57,.205,-7.07],[-.57,1.427,-7.21],.037,dark)
  box(-.57,1.435,-7.21,.424,.047,.075,ink)
  block(-.57,-7.095,.697,.517)
+ })
  workshopFrame('tripod',null,()=>{
  // Tripod parked between the compact machine and the side light curtain.
  for(let i=0;i<3;i++){
@@ -227,12 +233,13 @@ function buildSurvey(){
  block(.753,-5.984,.54,.522)
 
  })
+ workshopFrame('racks',verts,()=>{
  for(let j=0;j<3;j++){
   box(-6.912,.098+j*.18,-.192,.367,.181,.369,yellow)
   box(-6.724,.106+j*.18,-.192,.014,.055,.208,dark)
  }
  block(-6.912,-.192,.375,.373)
-
+ })
  const map=new T.TextureLoader().load(survey.image)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
  const g=new T.BufferGeometry()
@@ -244,7 +251,3 @@ function buildSurvey(){
  surfaces.name='Rectified equipment surfaces'
  scene.add(surfaces)
 }
-
-
-
-

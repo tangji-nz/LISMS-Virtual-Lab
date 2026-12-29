@@ -3,8 +3,8 @@ scene.background=new T.Color(0xd7ebf6);
 const V=T.Vector3,boxes=[],spots=[],groups=new Map(),white=0xf7f8f6,ink=0x202329,steel=0xa9bac3,teal=0x087c83,blue=0x204576,yellow=0xffba19,orange=0xff6208;
 const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,24),up=new V(0,1,0),temp=new T.Object3D();
 function batch(g,c,x,y,z,w,h,d,q){
- let key=g.uuid+c+(y>=3.33?'_overhead':'');
- if(!groups.has(key))groups.set(key,{g,c,ms:[],overhead:y>=3.33});
+ let key=g.uuid+c+(y>=2.595?'_overhead':'');
+ if(!groups.has(key))groups.set(key,{g,c,ms:[],overhead:y>=2.595});
  temp.position.set(x,y,z);temp.scale.set(w,h,d);temp.quaternion.identity();if(q)temp.quaternion.copy(q);temp.updateMatrix();groups.get(key).ms.push(temp.matrix.clone())
 }
 function box(x,y,z,w,h,d,c,angle=0){batch(cube,c,x,y,z,w,h,d,angle?new T.Quaternion().setFromAxisAngle(up,angle):null)}
@@ -23,82 +23,19 @@ function sign(x,y,z,w,h,str,bg='#123246',fg='#ffffff',rot=0){
 let ao=tex(128,128,a=>{let g=a.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#101c29aa');g.addColorStop(.55,'#13293650');g.addColorStop(1,'#16283800');a.fillStyle=g;a.fillRect(0,0,128,128)})
 function shadow(x,z,w,d){plane(x,.009,z,w,d,ao,0,-Math.PI/2,true)}
 const materials=buildSurfaces()
-const H=3.55;
+const H=3.068;
 function wall(x,z,w,d){
  box(x,H/2,z,w,H,d,'plaster');box(x,.075,z,w+.02,.15,d+.02,ink);block(x,z,w,d);shadow(x,z,w+1,d+1)
 }
-wall(0,-8,20,.16);buildHallWindow();wall(-10,1,.16,18);wall(10,1,.16,18)
-wall(-7.5,-1.23,.12,13.54);
-box(0,H,1,20,.1,18,'ceiling')
-for(let x=-10;x<=10;x++)box(x,H-.055,1,.016,.012,18,steel)
-for(let z=-8;z<=10;z++)box(0,H-.055,z,20,.012,.016,steel)
-for(let x=-9;x<10;x+=3)for(let z=-7;z<10;z+=3){
- box(x,3.47,z,1.68,.031,.236,white);box(x,3.43,z,1.62,.022,.187,'light');box(x,3.421,z,.012,.008,.19,white)
- rod([x+1,3.49,z+1],[x+1,3.43,z+1],.18,steel);rod([x+1,3.43,z+1],[x+1,3.42,z+1],.12,ink)
-}
-const daylight=tex(512,320,(g,w,h)=>{
- const sky=g.createLinearGradient(0,0,0,h)
- for(const [s,c] of [[0,'#bae2ff'],[.33,'#deeffc'],[.58,'#fffdf1'],[1,'#c0d8da']])sky.addColorStop(s,c)
- g.fillStyle=sky;g.fillRect(0,0,w,h)
- // Soft, distant shapes behind the glass
- g.filter='blur(6px)'
- for(let i=0;i<7;i++){
-  let y=183+36*Math.sin(i*2)
-  g.fillStyle=i%2?'#d4e2e9':'#eadfd1';g.fillRect(i*78,y,80,h)
-  for(let j=0;j<7;j++){g.fillStyle='#e2f7ff';g.fillRect(i*78+6,y+8+j*26,66,13)}
- }
-})
-for(let x of [-5.35,2.3,6.3]){
- box(x,1.85,-7.88,3.8,2.45,.09,ink);const exterior=plane(x,1.85,-7.812,3.68,2.33,daylight)
- if(x<0)exterior.name='cellWindow'
- if(x<0){
-  for(let [a,h] of [[-1.435,.53],[-.5,.42],[.5,2.29],[1.435,2.29]]){
-   box(x+a,3.03-h/2,-7.69,.914,h,.022,'cloth')
-   box(x+a,3.03-h,-7.69,.924,.024,.029,steel)
-  }
- }
- for(let i of (x<0?[0,1]:[-1,0,1]))box(x+i,1.85,-7.77,.05,2.4,.08,steel)
- box(x,2.6,-7.76,3.78,.05,.1,steel);box(x,.63,-7.75,3.88,.1,.32,white)
-}
-// Diagonal brace in front of the high window, and the cell entrance.
-rod([-7.32,.52,-7.45],[-2.5,3.5,-7.45],.145,white)
-function hazard(x,z,w){
- box(x,.012,z,w,.012,.15,yellow)
- for(let i=-w/2+.08;i<w/2;i+=.23)box(x+i,.022,z,.105,.01,.18,ink,.53)
-}
-hazard(-5.2,2.42,2.08)
-const movePallet=buildBelt()
-const pallet=new T.Group();scene.add(pallet)
-// Low profile fixture, four capped cylindrical parts as seen in 01 and 07.
-function carrierParts(geometry,rows){
- const obj=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({roughness:.36,metalness:.18}),rows.length)
- rows.forEach(([x,y,z,w,h,d,c],i)=>{
-  temp.position.set(x,y,z);temp.rotation.set(geometry===cube?0:Math.PI/2,0,0)
-  temp.scale.set(w,h,d);temp.updateMatrix()
-  obj.setMatrixAt(i,temp.matrix);obj.setColorAt(i,new T.Color(c))
- })
- pallet.add(obj)
-}
-const fixture=[[0,.902,0,.307,.028,.349,steel],[0,.922,0,.284,.021,.321,ink]],bars=[]
-for(let i=0;i<4;i++){
- const x=(i-1.5)*.067
- bars.push([x,.952,0,.019,.193,.019,[0x2459a8,0x276b49,0xd23225,0xe2bd37][i]])
- for(let s of [-1,1]){
-  fixture.push([x,.943,s*.107,.048,.021,.028,0x383736])
-  bars.push([x,.952,s*.108,.016,.023,.016,steel],[x,.952,s*.126,.009,.015,.009,white])
- }
-}
-carrierParts(cube,fixture);carrierParts(cylinder,bars)
- // Neighbouring compact machine by the analytics desks in view 0026
- block(1.15,-6.89,1.18,1.17)
- for(let i of [-1,1])for(let j of [-1,1])box(1.15+i*.522,.34,-6.89+j*.513,.067,.68,.067,0x98362a)
- box(1.15,.68,-6.89,1.185,.086,1.16,0x98362a)
- box(1.15,1.28,-6.93,1.06,1.14,.93,white)
- box(1.15,1.184,-6.435,1.016,.834,.095,0xbb3224)
- box(1.15,1.183,-6.38,.866,.591,.02,ink)
- box(1.15,1.17,-6.367,.81,.532,.02,0x41474a)
- box(1.15,1.49,-6.344,.71,.042,.068,steel)
- box(.931,1.716,-6.446,.327,.09,.045,ink)
+
+materials.blind=surface('Fabric030',[1.3,1.3],0x88888e,.32,.08,.56)
+materials.led=new T.MeshBasicMaterial({color:0x10ff8a})
+materials.sky=new T.MeshBasicMaterial({color:0xd8ecf6})
+materials.light=new T.MeshBasicMaterial({color:0xfffefa})
+const ground=scene.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry')
+const fleck=ground.material.map
+fleck.colorSpace=T.SRGBColorSpace;fleck.wrapS=fleck.wrapT=T.RepeatWrapping
+fleck.repeat.set(17.3,15.25);fleck.anisotropy=8;ground.material.map=fleck;ground.material.roughness=.415
 function desk(x,z,w,pc=false){
  block(x,z,w,.85);shadow(x,z,w+1.4,1.8);box(x,.88,z,w,.09,.85,z<0?white:'timber')
  for(let i of [-1,1]){
@@ -111,92 +48,15 @@ function desk(x,z,w,pc=false){
  }
 }
 const screen=localizedTexture(512,288,(a,w,h,cn)=>{a.fillStyle='#0e273e';a.fillRect(0,0,512,288);a.fillStyle='white';a.font='bold 23px Arial';a.fillText(cn?'智能制造   /   数据分析':'LISMS    /    ANALYTICS',24,42);for(let i=0;i<22;i++){a.fillStyle=i%4?'#36d9bc':'#ffb648';a.fillRect(25+21*i,256,13,-60-Math.cos(i)*40-i*4)}})
-buildRooms();buildAnalytics()
-function display(x,y,z,w,h,side=0){
- box(x,y,z,side?.08:w,h,side?w:.08,ink)
- if(side)return
- const glass=new T.Mesh(new T.BoxGeometry(w-.085,h-.085,.01),new T.MeshStandardMaterial({color:0x28222a,metalness:.46,roughness:.265,envMapIntensity:.96}))
- glass.position.set(x,y,z+Math.sign(-z)*.045);scene.add(glass)
- glass.material.userData.screen=true
-}
-function glazed(x,z,w){
- box(x,1.64,z,w,1.36,.09,ink)
- box(x,1.64,z,w-.16,1.19,.11,0x94abae)
- box(x,1.64,z,.043,1.23,.12,steel)
-}
-function door(x,z,w){
- box(x,1.21,z,w,2.42,.095,ink);box(x,1.2,z,w-.13,2.27,.11,0x3e3939)
- box(x+Math.min(w*.28,.42),1.13,z,.23,.047,.19,steel)
-}
-// Storage opens east into the aisle, along the cell's west wall.
-box(-7.417,1.238,3.402,.081,2.476,2.054,ink)
-for(let [z,d] of [[2.794,.719],[3.769,1.214]]){
- box(-7.366,1.2,z,.025,2.38,d,0x302d2e)
- box(-7.348,.107,z,.016,.204,d,steel)
-}
-box(-7.351,2.199,3.281,.049,.07,.344,steel)
-box(-7.335,1.116,3.285,.036,.393,.13,steel)
-box(-7.345,1.466,2.887,.024,.083,.299,white)
-block(-7.38,3.402,.156,2.054)
- workshopFrame('front',null,()=>{
-// Cabinet backed directly against the outer face of the short front fence.
-for(let x of [-7.131,-6.555]){
- box(x,.911,1.247,.562,1.759,.475,white);block(x,1.247,.562,.475)
- for(let [h,t] of [[.412,.733],[1.287,.968]]){
-  box(x,h,1.498,.549,t,.026,0xe4e1d9)
-  box(x+.177,h+.083,1.523,.103,.059,.027,ink)
-  box(x+.197,h+.083,1.54,.021,.022,.009,steel)
- }
- for(let i of [-1,1])box(x+i*.226,.03,1.427,.045,.06,.049,ink)
-}
 
- })
- workshopFrame('front',null,()=>{
-rod([-6.436,1.793,1.25],[-6.436,2.256,1.25],.034,ink)
-rod([-6.436,2.256,1.25],[-6.217,2.389,.957],.034,ink)
-
-
- })
-display(9.82,2.065,-2.04,5.1,2.47,1)
-box(9.74,2.125,-2.04,.03,2.25,4.5,white)
-
-
-display(4.6,2.4,-7.54,2.34,1.29);for(let x of [3.94,5.26])box(x,3,-7.54,.045,1,.045,ink)
-display(2.15,2.467,5.86,2.64,1.4);block(2.11,5.5,2.34,.41)
-
-
-// Black framed entry, DM Light screens facing west.
-box(-4.33,1.31,9.84,2.77,2.62,.12,ink)
-for(let x of [-4.97,-3.7]){
- box(x,1.37,9.75,1.14,2.27,.08,0x688080);box(x+(x< -4.3?.483:-.483),1.21,9.68,.085,.76,.08,steel);box(x,1.07,9.704,1.14,.062,.014,steel)
-}
-for(let x of [-6.36,-6.08]){rod([x,.14,5.341],[x,.8,5.341],.123,0xd53220);box(x,.84,5.341,.18,.09,.1,ink);rod([x,.783,5.342],[x,.957,5.342],.034,ink);box(x,1.923,5.448,.239,.282,.021,0xbd362a);box(x,1.923,5.432,.136,.159,.013,white)}
-// Workshop windows, roller drawers, work surface, drill press and printer.
-desk(5.68,6.72,2.76);desk(2.03,6.72,1.497)
-for(let j=0;j<4;j++)tote(3.167, .01+j*.17,6.59,.666,.549,j%2?teal:steel)
-block(3.167,6.59,.666,.549)
-rod([5.65,.96,6.66],[5.65,2.08,6.66],.075,steel);box(5.65,2,6.87,.45,.25,.74,blue)
-rod([5.65,1.55,7.1],[5.65,2,7.1],.05,ink)
-for(let x of [2.03]){
- box(x,.99,6.65,.78,.1,.64,ink);box(x,1.85,6.65,.78,.1,.64,ink)
- for(let i of [-1,1])for(let j of [-1,1])box(x+i*.35,1.4,6.65+j*.28,.049,.84,.05,ink)
- box(x,1.62,6.65,.67,.05,.07,steel);box(x,1.55,6.65,.15,.19,.15,orange)
-}
-buildSurvey();buildCell();addWorktopDetails();detailLab()
+const factory=Cycle.create()
+architecture()
+buildRooms();buildAnalytics();buildSurvey();buildCell();addWorktopDetails()
+guard();equipment();furnishings();detailLab();evidence()
+scene.userData.fanUpdate=installFanField().userData.update
 for(let {g,c,ms,overhead} of groups.values()){
  let mat=materials[c]||(c===steel?materials.metal:typeof c==='string'?new T.MeshBasicMaterial({color:c==='sky'?0xd3ebf7:0xffffff}):new T.MeshStandardMaterial({color:c,roughness:c===ink?.33:.38,metalness:c===ink?.28:.13,envMapIntensity:.58}));
  let mesh=new T.InstancedMesh(g,mat,ms.length);mesh.userData.overhead=overhead;ms.forEach((m,i)=>mesh.setMatrixAt(i,m));scene.add(mesh)
 }
-const reflectPass=setupGlass()
+const reflectPass=setupGlass(),motionLight=cellOcclusion()
 lightRoom()
-
-
-
-
-
-
-
-
-
-
-

@@ -1,18 +1,28 @@
-// zone, x, z, panorama u facing plan north, suggested yaw, original photo
-const stations=[
- [0,-4.518,-1.1,.7508,-.334,61],
- [1,5.83,-1.17,.49,1.57,30],
- [2,5.90,7.51,.789,2.93,72],
- [3,-4.935,3.594,.727,-.025,59],
- [4,-4.025,7.08,.987,-1.57,58],
- [0,-5.281,-6.047,.242,-2.8714,66],
- [0,-3.514,-3.456,.904,-.248,68],
- [0,-1.668,-1.26,.7801,.008,62],
- [1,3.14,-.78,.035,-.27,27],
- [1,1.49,-5.14,.728,1.2,26],
- [3,1.38,4.38,.726,-.515,71],
- [0,-1.528,-5.052,.25176,2.41075,67]
-]
+// Zone, X, Z, panorama longitude at north, yaw, raw capture, optical height.
+const stations=[[0, 0, 0, 0.7583967, -0.23, 61, 1.57495],
+ [1, 8.53669, -2.52696, 0.50757, 1.53, 30, 1.58758],
+ [2, 7.977, 5.142, 0.7576013, 2.94, 72, 1.59],
+ [3, -0.06422, 2.20352, 0.7518538, -0.05, 59, 1.572],
+ [4, 0.5272, 4.26805, 0.9981956, -1.57, 58, 1.58159],
+ [0, -0.84553, -4.45851, 0.2507998, -2.82, 66, 1.58651],
+ [0, 0.73923, -2.17868, 0.9032566, -0.2, 68, 1.57995],
+ [0, 2.25514, -0.22528, 0.7692372, -0.015, 62, 1.57837],
+ [1, 5.24196, -1.38908, 0.0039837, -0.7, 27, 1.59908],
+ [1, 4.97904, -3.51661, 0.7458453, -1.28, 26, 1.60486],
+ [3, 4.12741, 1.84363, 0.7442539, -0.39, 71, 1.58393],
+ [0, 2.51902, -3.75013, 0.2561221, 2.32, 67, 1.58309]]
+const photoFrames=[[0.9985789, -0.00771597, 0.05273177, 0.00747549, 0.99996075, 0.00475623, -0.0527664, -0.00435527, 0.99859739],
+ [0.04754512, 0.00398165, -0.99886116, 0.00716784, 0.99996495, 0.00432724, 0.99884337, -0.00736541, 0.04751491],
+ [0.99883509, -0.00701675, 0.04774131, 0.00685284, 0.99997005, 0.00359629, -0.04776511, -0.00326494, 0.99885326],
+ [0.99990082, -0.00791779, 0.01164686, 0.00785283, 0.99995341, 0.00561288, -0.01169076, -0.00552086, 0.99991642],
+ [0.01133719, -0.00404891, 0.99992753, 0.0089954, 0.99995175, 0.00394702, -0.99989527, 0.00895, 0.01137307],
+ [-0.99995633, 0.00787994, -0.00502532, 0.00787354, 0.99996817, 0.00129203, 0.00503535, 0.0012524, -0.99998654],
+ [0.57109238, -0.00772313, 0.82084947, 0.00709238, 0.99996484, 0.00447397, -0.82085516, 0.00326672, 0.57112707],
+ [0.99268064, -0.00685663, 0.12057418, 0.0063123, 0.99996809, 0.00489589, -0.1206039, -0.00409895, 0.99269225],
+ [-0.02502785, -0.00203229, 0.99968469, 0.00410271, 0.9999893, 0.00213563, -0.99967834, 0.00415487, -0.02501924],
+ [0.99964074, -0.00609139, -0.02610142, 0.00618858, 0.99997421, 0.00364423, 0.02607855, -0.00380445, 0.99965266],
+ [0.99931734, -0.00787529, -0.03609477, 0.00802117, 0.99996023, 0.00389847, 0.03606263, -0.00418533, 0.99934077],
+ [-0.99920484, 0.01053298, -0.0384545, 0.01035065, 0.99993424, 0.00493731, 0.03850398, 0.00453535, -0.99924815]]
 const zones=[['Smart Manufacturing Cell','智能制造单元'],['AI & Analytics','人工智能与数据分析'],['Workshop','加工车间'],['Lab Entrance','实验室入口'],['DM Light Testbed','轻量化数字制造测试平台'],['Technician’s Office','技术员办公室']]
 spots.push(
  [-2.44,-4.995,'KUKA KR 10 R1100-2','The orange KR 10 R1100-2 is mounted on a KL 100 linear track between the conveyor and the lathe.','橙色 KR 10 R1100-2 配有 KL 100 直线滑轨，位于输送线和车床之间。','kuka'],
@@ -25,6 +35,8 @@ spots.push([.739,2.982,'3D Printer','The enclosed printer and its rolling cabine
 translatedTitles.push('三维打印机')
 spots.push([-6.32,-2.197,'ABB OmniCore C30','Two controllers with FlexPendant units.','两台控制器各配一台手持示教器。'],[-6.58,-4.8,'Linear conveyor','Twin tracks support individual transfer pallets.','双轨支撑独立的传送托盘。'])
 translatedTitles.push('ABB 控制器','直线托盘输送线')
+const anchors=[[1.746,-3.69],[-.34,-2.982],[-.016,-5.121],[2.28,-2.25],[2.092,-5.2],[.66,-1],[2.19,5.04],[5.094,3.9],[6.94,-4.13],[4.007,-.192],[-1.285,-.97],[-1.517,-3.45]]
+spots.forEach((item,i)=>{item[0]=anchors[i][0];item[1]=anchors[i][1]})
 function equipmentName(s){return cn?translatedTitles[spots.indexOf(s)]:s[2]}
 function syncLocale(){
  document.documentElement.lang=cn?'zh-CN':'en'
@@ -36,20 +48,25 @@ function syncLocale(){
  $('full').setAttribute('aria-label',tr('Fullscreen','全屏'))
  translatedMaps.forEach(draw=>draw(cn))
  if(near)$('action').textContent='ⓘ　'+equipmentName(near)
+ demo.locale()
  toast('')
 }
 let cn=false,yaw=0,pitch=-.09,zone=-1,photo=false,site=0,pending=-1,prior=null,hoverLook=false,drag=null,joy=[0,0],near,keys={},textures=[],loaded=[],dialog=$('panel'),world=$('world')
 const tr=(a,b)=>cn?b:a,pos=cam.position
 let renderScale=1,frameCost=0,samples=0
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)*renderScale);renderer.setSize(innerWidth,innerHeight)}
+function resize(){
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+ const budget=matchMedia('(pointer:coarse)').matches?1450000:4800000
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(budget/(innerWidth*innerHeight)))*renderScale)
+ renderer.setSize(innerWidth,innerHeight)
+}
 onresize=resize;resize()
 let timer
 function toast(msg){clearTimeout(timer);$('notice').textContent=msg;$('notice').hidden=!msg;timer=setTimeout(()=>$('notice').hidden=true,2900)}
 function detect(){
- if(pos.z>=5.54&&pos.x< -6.01)return 5
- if(pos.z>=6)return pos.x< -6.01?5:pos.x< -1.56?4:2
- if(pos.z<2.43&&pos.x<.2)return 0
- return pos.z<6&&pos.x>=3.9||pos.z<2&&pos.x>=.2?1:3
+ if(pos.z>=3.35)return pos.x<-.4?5:pos.x<2.86?4:2
+ if(pos.z<1.12&&pos.x<3.606)return 0
+ return pos.x>5.1||pos.z<1.12&&pos.x>3.6?1:3
 }
 function nearest(){
  if(zone===5)return 4
@@ -62,9 +79,10 @@ function nearest(){
  return id
 }
 function go(i){
+ if(demo.active)demo.stop()
  clear();pending=-1;prior=null;photo=false;cam.layers.set(0)
  let [area,x,z,,angle]=stations[i]
- pos.set(x,1.70,z);yaw=angle;pitch=(i===3?-.005:i===7?-.075:i===8?-.045:i===10?-.035:-.145);zone=area;site=i
+ pos.set(x,stations[i][6],z);yaw=angle;pitch=(i===3?-.005:i===7?-.075:i===8?-.045:i===10?-.035:-.145);zone=area;site=i
  cam.fov=68;cam.updateProjectionMatrix();labels();dialog.close();toast('')
 }
 function labels(){
@@ -88,10 +106,10 @@ function show(title,content){
 }
 $('plan').onclick=()=>{
  show(tr('Camera positions','拍摄机位'),stations.map(([z],i)=>'<button data-zone="'+i+'">'+String(i+1).padStart(2,'0')+'　'+(i===7?tr('Collaborative Assembly','人机协作装配工位'):zones[z][+cn])+(i===site?'　●':'')+'</button>').join('')+'<button id="officeJump">'+tr('Technician’s office · 3D','技术员办公室 · 三维')+'</button>')
- $('officeJump').onclick=()=>{go(4);pos.set(-6.39,1.7,8.56);yaw=1.023;pitch=-.109;zone=5;labels()}
+ $('officeJump').onclick=()=>{go(4);pos.set(-1.15,1.58,5.8);yaw=1.023;pitch=-.109;zone=5;labels()}
  dialog.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>go(+b.dataset.zone))
 }
-$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('Walk near a machine and select its name. Press M to jump between zones, V to switch to a real panorama and R to reset.','走近设备后点击名称。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details. G toggles multi-view Gaussian rendering on three robot arms.','共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。G 开关三台机械臂的多视角高斯渲染。')+'</p>')
+$('help').onclick=()=>show(tr('Explore the lab','探索实验室'),'<p>'+tr('Walk with WASD or the arrow keys. Hold Shift to run. Drag to look around or turn with Q and E. On mobile, use the left joystick and swipe to look.','使用 WASD 或方向键移动，Shift 加速，拖动鼠标或用 Q、E 转向。手机使用左侧摇杆移动，滑动屏幕环视。')+'</p><p>'+tr('P starts the production demo. Space pauses playback. Walk near a machine and select its name. Press M to jump between zones, V to switch to a real panorama and R to reset.','按 P 开始生产演示，空格暂停或继续。走近设备后点击名称。M 打开导航，V 切换实景，R 返回起点。')+'</p><p>'+tr('Twelve fixed photo points are available. The technician’s office is visible from camera 05. Press B to resume from your previous position. L toggles free look. If pointer lock is unavailable, the cursor stays hidden and the view keeps turning at the edges. F opens equipment details. G toggles multi-view Gaussian rendering on three robot arms.','共有十二个实景机位。技术员办公室可从机位 05 观察。按 B 回到原站位，L 切换自由环视。若浏览器不允许锁定，移到边缘可持续转向。F 查看设备介绍。G 开关三台机械臂的多视角高斯渲染。')+'</p>')
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 if(!document.fullscreenEnabled)$('full').hidden=true
 // Inside-out sphere. At zero yaw the camera looks down -Z (u = .75).
@@ -101,9 +119,9 @@ shell.layers.set(1);scene.add(shell)
 const cache=[]
 function loadPhoto(i,url){
  new T.TextureLoader().load(url,t=>{
-  t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.offset.x=stations[i][3]-.75
-  
-  if(i===5)installExterior(t.image)
+  t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping
+
+
   textures[i]=t;cache.push(i)
   if(pending===i)enter(i)
   while(cache.length>3){
@@ -122,10 +140,11 @@ function enter(i){
   prior=pos.clone()
   toast(tr('Aligned to camera '+(i+1)+' · B restores your position','已对齐机位 '+(i+1)+' · B 回到原站位'))
  }else toast('')
- pos.set(x,1.70,z);zone=stations[i][0];shell.position.copy(pos);shell.material.map=textures[i];shell.material.needsUpdate=true
+ pos.set(x,stations[i][6],z);zone=stations[i][0];shell.position.copy(pos);shell.quaternion.setFromRotationMatrix(new T.Matrix4().setFromMatrix3(new T.Matrix3().set(...photoFrames[i])));shell.material.map=textures[i];shell.material.needsUpdate=true
  pending=-1;photo=true;cam.layers.set(1);labels()
 }
 function toggle(){
+ if(demo.active)demo.stop()
  resetEdge();clear()
  if(pending>=0){pending=-1;labels();toast('');return}
  if(photo){photo=false;cam.layers.set(0);labels();toast('');return}
@@ -169,6 +188,7 @@ function fallbackLook(){
 }
 function toggleLook(){
  if(wantsLook||document.pointerLockElement===world){releaseLook();return}
+ if(demo.follow)demo.detach()
  wantsLook=true;drag=null;resetEdge();world.focus({preventScroll:true})
  const id=++lookRequest
  if(!world.requestPointerLock){fallbackLook();return}
@@ -189,6 +209,7 @@ document.addEventListener('pointerlockchange',()=>{
  labels()
 })
 function turn(dx,dy){
+ if(demo.follow&&(dx||dy))demo.detach()
  const rate=.004*cam.fov/68
  yaw-=dx*rate;pitch=T.MathUtils.clamp(pitch-dy*rate,-1.49,1.49)
 }
@@ -221,12 +242,17 @@ onblur=()=>{clear();releaseLook()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();releaseLook()}})
 onkeydown=e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.target===document.getElementById('timeline')&&e.code.startsWith('Arrow'))return
  keys[e.code]=1
  if(e.repeat)return
+ if(e.code==='KeyP'){demo.active?demo.stop():demo.start();return}
+ if(demo.active&&e.code==='Space'){e.preventDefault();demo.pause();return}
+ if(demo.active&&e.code==='Escape'&&!wantsLook){demo.stop();return}
+ if(demo.active&&e.code==='KeyB'){demo.stop();return}
  if(e.code==='KeyG'&&!photo)switchGS()
  if(e.code==='KeyL'){e.preventDefault();toggleLook();return}
  if(e.code==='Escape'&&(wantsLook||document.pointerLockElement===world)){releaseLook();return}
- if(e.code==='KeyF'&&near&&!photo)$('action').click()
+ if(e.code==='KeyF'&&!demo.active&&near&&!photo)$('action').click()
  if(e.code==='KeyB')restore()
  if(e.code==='KeyM')$('plan').click()
  if(e.code==='KeyR')go(0)
@@ -245,81 +271,76 @@ stick.onpointermove=e=>{if(!stick.hasPointerCapture(e.pointerId))return;let r=st
 stick.onlostpointercapture=()=>{joy=[0,0];stick.firstChild.style.transform=''}
 let ctx=$('map').getContext('2d')
 function map(){
- let a=ctx;a.setTransform(16,0,0,15,176,132);a.fillStyle='#e9eff2';a.fillRect(-11,-9,22,20)
- a.fillStyle='#a3e3d9';let areas=[[-7.5,-8,7.7,10.43],[.2,-8,9.8,14],[-1.56,6,11.56,4],[-10,2.43,20,3.57],[-5.85,6,4.29,4],[-10,5.54,3.99,4.46]];a.fillRect(...areas[zone])
+ let a=ctx;a.setTransform(19.5,0,0,19.5,112,142);a.fillStyle='#e9eff2';a.fillRect(-10,-9,28,20)
+ a.fillStyle='#a3e3d9';let areas=[[-1.95,-6.46,5.56,7.57],[3.61,-6.46,7.21,9.8],[2.86,3.35,7.96,3.57],[-4.37,1.11,9.47,2.24],[-.4,3.35,3.26,3.57],[-4.37,3.35,3.97,3.57]];a.fillRect(...areas[zone])
  boxes.forEach(([x,z,u,v],i)=>{a.fillStyle=i<12?'#415d70':'#8296a4';a.fillRect(x,z,Math.max(u-x,.15),Math.max(v-z,.15))})
  stations.forEach(([,x,z],i)=>{a.fillStyle=i===site?'#f48625':'#fff';a.strokeStyle='#167978';a.lineWidth=.09;a.beginPath();a.arc(x,z,.25,0,Math.PI*2);a.fill();a.stroke()})
  a.translate(pos.x,pos.z);a.rotate(-yaw);a.beginPath();a.moveTo(0,-1.05);a.lineTo(.7,.74);a.lineTo(0,.48);a.lineTo(-.7,.74);a.closePath();a.strokeStyle='white';a.lineWidth=.24;a.stroke();a.fillStyle='#007e74';a.fill()
 }
-function free(x,z){return !boxes.some(([a,b,c,d])=>x>a-.23&&x<c+.23&&z>b-.23&&z<d+.23)}
+function free(x,z){
+ if(x>=8.15&&x<9.56&&z>=3.16&&z<=4.56){
+  const a=doorState.angle,dx=x-8.353,dz=z-3.365,cs=Math.cos(a),sn=Math.sin(a)
+  const along=Math.max(0,Math.min(.982,dx*cs+dz*sn))
+  if(Math.hypot(dx-along*cs,dz-along*sn)<.173)return false
+ }
+ if(x< -4.2||x>10.64||z< -6.27||z>6.74)return false
+ if(demo.active&&x<2.89&&z< -1.64&&z> -5.9)return false
+ return !boxes.some(([a,b,c,d])=>{
+  let dx=Math.max(a-x,x-c,0),dz=Math.max(b-z,z-d,0)
+  return dx*dx+dz*dz<.16*.16
+ })
+}
 let prev=performance.now()
 // Station 07 was photographed inside the conveyor. Leave via the aisle anchor.
 function inLoop(){return Math.hypot(pos.x-stations[6][1],pos.z-stations[6][2])<.001}
 function frame(time){
  let elapsed=time-prev,dt=Math.min(.045,elapsed/1000);prev=time
  // Require sustained pressure before reducing resolution. Ignore tab switches and panorama loads.
- if(!photo&&pending<0&&!document.hidden&&elapsed>0&&elapsed<90){
+ if(!photo&&pending<0&&!document.hidden&&elapsed>0&&elapsed<230){
   frameCost+=elapsed
   if(++samples===90){
    const avg=frameCost/samples
-   let next=avg>23?Math.max(.7,renderScale-.15):avg<15?Math.min(1,renderScale+.05):renderScale
+   let next=avg>23?Math.max(.6,renderScale-.1):avg<17.55?Math.min(1,renderScale+.05):renderScale
    if(next!==renderScale){renderScale=next;resize()}
    samples=frameCost=0
   }
  }
  let k=(...codes)=>+codes.some(c=>keys[c])
+ if(demo.active&&(k('KeyA','KeyD','KeyS','KeyW','KeyQ','KeyE','ArrowDown','ArrowUp','ArrowLeft','ArrowRight')||joy[0]||joy[1]))demo.detach(true)
  if(hoverLook&&!dialog.open)turn(535*dt*edgeX,375*dt*edgeY)
  yaw+=(k('KeyQ')-k('KeyE'))*dt*1.9
- if(!photo&&pending<0){
- let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+joy[0],z=k('KeyS','ArrowDown')-k('KeyW','ArrowUp')+joy[1],speed=dt*(k('ShiftLeft','ShiftRight')?5:2.65)/Math.max(1,Math.hypot(x,z))
+ if(!photo&&pending<0&&!demo.follow){
+ let x=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+joy[0],z=k('KeyS','ArrowDown')-k('KeyW','ArrowUp')+joy[1],speed=dt*(k('ShiftLeft','ShiftRight')?3.7:1.72)/Math.max(1,Math.hypot(x,z))
  if((x||z)&&inLoop()){
-  pos.set(stations[0][1],1.7,stations[0][2]);prior=null
+  pos.set(stations[0][1],stations[0][6],stations[0][2]);prior=null
   toast(tr('Returned from the loop to the aisle','已从输送带内侧返回通道'))
  }
  let nx=pos.x+(x*Math.cos(yaw)+z*Math.sin(yaw))*speed,nz=pos.z+(z*Math.cos(yaw)-x*Math.sin(yaw))*speed
  if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz
+ if(x||z)pos.y+=(1.58-pos.y)*Math.min(1,dt*8)
  let last=zone;zone=detect();let next=nearest();if(last!==zone||site!==next){site=next;labels()}
  }
  let best=Infinity,m=null
- if(!photo&&pending<0)for(let s of spots){let x=s[0]-pos.x,z=s[1]-pos.z,d=Math.hypot(x,z);const facing=(-Math.sin(yaw)*x-Math.cos(yaw)*z)/Math.max(.01,d)
+ if(!demo.active&&!photo&&pending<0)for(let s of spots){let x=s[0]-pos.x,z=s[1]-pos.z,d=Math.hypot(x,z);const facing=(-Math.sin(yaw)*x-Math.cos(yaw)*z)/Math.max(.01,d)
   const score=d+3*(1-facing)-(s[5]?.76:0)
-  if(!(zone===5||zone===2&&s[0]<0)&&d<(s[5]?3.25:2.3)&&score<best&&facing>.64&&!(pos.z<6&&s[1]>6&&s[0]>0)&&!(pos.z>2&&s[1]<0)){best=score;m=s}}
+  if(!(zone===5||zone===2&&s[0]<0)&&d<(s[5]?3.25:2.3)&&score<best&&facing>.64&&!((pos.z-3.35)*(s[1]-3.35)<0)&&!(pos.z>1.12&&s[1]<0)){best=score;m=s}}
  if(near!==m){near=m;$('action').hidden=!near;if(near)$('action').textContent='ⓘ　'+equipmentName(near)}
- scene.userData.fanUpdate();movePallet(time);cam.rotation.set(pitch,yaw,0,'YXZ');map();reflectPass.update(time);drawCellField();renderer.render(scene,cam);requestAnimationFrame(frame)
+ scene.userData.fanUpdate();demo.tick(time);approachDoor(dt);cam.rotation.set(pitch,yaw,0,'YXZ');map();motionLight.update();reflectPass.update(time);drawCellField();renderer.render(scene,cam);requestAnimationFrame(frame)
 }
+const demo=makeDemo()
 window.alignProbes?.(stations);syncLocale()
  // Prime the glass and the materials visible at the workshop before the first displayed frame.
  go(2);cam.rotation.set(pitch,yaw,0,'YXZ')
  reflectPass.update(performance.now());renderer.render(scene,cam)
- go(0);preload(5);frame(performance.now())
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ go(0);frame(performance.now())
+// Avoid starting the conveyor behind a loading screen during texture decoding.
+const autoPlay=new URLSearchParams(location.search).get('demo')==='1'
+function reveal(now){
+ if(renderer.capabilities.isWebGL2&&(!scene.userData.surfaceReady||scene.userData.bakes!==2)&&now<firstDraw+4500){
+  requestAnimationFrame(reveal);return
+ }
+ window.enterLab()
+ if(autoPlay&&!demo.active)demo.start()
+}
+const firstDraw=performance.now()
+requestAnimationFrame(reveal)

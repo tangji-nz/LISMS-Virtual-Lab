@@ -51,6 +51,7 @@ function buildAreas(wire){
  }
 
  })
+ workshopFrame('dm',verts,()=>{
  // DM Light 04 / 05. Shared riser, monitor pedestals and hand scanners.
  box(-1.964,.964,7.474,.503,.036,2.763,white)
  for(let z of [6.16,7.5,8.79])box(-1.964,.898,z,.416,.104,.044,ink)
@@ -95,10 +96,12 @@ function buildAreas(wire){
   }else for(let i=0;i<3;i++){
    box(-2.63,.214+i*.22,z,.032,.211,d-.021,yellow)
    face('yellow2',-2.649,.214+i*.22,z,d-.021,.207)
-   
+
   }
   for(let x of [-1.922,-2.511])for(let s of [-1,1])rod([x,.054,z+d*s*.4],[x+.051,.054,z+d*s*.4],.055,ink)
  }
+ })
+ workshopFrame('twin',verts,()=>{
  // Collaborative cart. Wrist, elbow and base are shared landmarks in 02 / 09 / 10.
  block(3.071,4.678,.893,.72);shadow(3.071,4.678,1.66,1.49)
  for(let x of [2.746,3.396])for(let z of [4.453,4.903]){
@@ -125,7 +128,11 @@ function buildAreas(wire){
  for(let s of [-1,1])box(3.654+s*.014,1.07,4.659,.012,.097,.023,ink)
  wire(ink,.009,[3.279,.857,4.6],[3.122,1.296,4.51],[3.112,1.472,4.605],[3.218,1.49,4.611],[3.516,1.314,4.61],[3.673,1.211,4.62])
  for(let i=0;i<2;i++)wire(i?blue:ink,.006,[3.094,.86,4.551],[2.79,.865,4.471],[2.61,.81,4.5],[2.641,.495,4.515+i*.089],[2.783,.466,4.524+i*.09])
+ })
+ workshopFrame('paneNorth',verts,()=>{
  face('strip',5.02,1.275,5.939,2.6,.115,-1,0)
+ })
+ workshopFrame('east',verts,()=>{
  // Projection-wall arm and measurement rail. The end effector folds back towards the PC.
  rod([9.13,.84,-2.42],[9.13,1.079,-2.42],.079,steel)
  rod([9.13,1.079,-2.42],[9.21,1.093,-2.868],.047,steel)
@@ -147,10 +154,9 @@ function buildAreas(wire){
   face('off',9.429,1.187,z,.699,.394)
   top('keyA',9.155,.82,z,.416,.151)
  }
+ })
  workshopFrame('island',verts,()=>{
  for(let x of [2.606,3.654]){
-  face('pc',x,1.187,-3.791,.7,.392,-1,0)
-  top('keys',x,.82,-4.065,.416,.152,-1,0)
   top('slim',x,.82,-2.475,.416,.152,1,0)
  }
  box(4.09,.964,-3.111,.19,.364,.4,ink)
@@ -184,14 +190,20 @@ function buildAreas(wire){
  // Relocated printer: preserve the aisle and use the same footprint for collision and map.
  const X=.739,Z=1.502
  block(X,Z,.863,.813);shadow(X,Z,1.68,1.63)
- box(X,.453,Z,.833,.689,.79,yellow)
- box(X,.798,Z,.863,.025,.813,ink)
- box(X,.813,Z,.86,.013,.81,yellow)
- face('cupboard',1.158,.453,Z,.788,.684,0,-1)
- face('yellow',X,.453,1.899,.828,.684,1,0)
- for(let y of [.282,.62])for(let s of [-1,1])box(1.17,y,Z+s*.033,.025,.036,.046,steel)
+ box(X,.448,Z,.839,.682,1.216,yellow)
+ box(X,.789,Z,.861,.036,1.241,ink)
+ box(X,.813,Z,.86,.018,1.241,yellow)
+ face('cupboard',1.161,.453,Z,1.207,.673,0,-1)
+ face('yellow',X,.453,2.114,.828,.674,1,0)
+ for(let y of [.282,.62])for(let j of [-1,1])box(1.177,y,Z+j*.033,.024,.036,.046,steel)
+ for(let x of [.411,1.062])for(let z of [1.013,1.991]){
+  rod([x-.027,.06,z],[x+.027,.06,z],.061,ink)
+  box(x,.12,z,.083,.044,.038,steel)
+ }
+ wire(ink,.005,[.526,1.501,1.855],[.734,1.386,1.852],[.706,1.152,1.864],[.846,.843,1.89],[.924,.828,1.955])
+ for(let j=0;j<2;j++)
+  wire(j?steel:ink,.004,...Array.from({length:24},(_,i)=>[.475+.103*Math.cos(i*.294),.83+.004*j,1.955+.067*Math.sin(i*.294)]))
  for(let x of [.408,1.07])for(let z of [1.189,1.815]){
-  rod([x-.021,.055,z],[x+.021,.055,z],.055,ink)
   rod([x,.82,z],[x,.854,z],.034,ink)
   box(x,1.197,z,.037,.685,.037,steel)
  }
@@ -224,8 +236,6 @@ function buildAreas(wire){
  face('crank',0.671,1.194,6.689,.201,.15,1,0)
 
  })
- box(-1.332,1.03,6.129,.377,.136,.054,ink)
- face('drivers',-1.332,1.03,6.159,.37,.135,1,0)
  workshopFrame('wash',verts,()=>{
  // Raised lid and ribbed bed at the wash station.
  block(.306,9.516,1.099,.736)
@@ -255,19 +265,23 @@ function buildAreas(wire){
  }
 
  })
+ workshopFrame('whiteboard',verts,()=>{
  // Computer desk, whiteboard, tripod and compact grey arm near the tool trolley.
  box(5.006,.82,5.896,1.353,.562,.039,steel)
  face('board',5.006,.82,5.873,1.33,.543,-1,0)
  box(5.184,.837,5.859,.074,.141,.032,yellow)
  face('sticker',5.184,.837,5.84,.073,.136,-1,0)
  box(6.69,1.109,5.896,.489,.254,.021,blue);face('labels',6.69,1.109,5.883,.48,.248,-1,0)
+ })
+ workshopFrame('dock',verts,()=>{
  for(let i=0;i<3;i++){
   let a=i*2.094
   rod([.584,.721,5.327],[.584+.376*Math.cos(a),.012,5.327+.376*Math.sin(a)],.014,yellow)
  }
  rod([.584,.537,5.327],[.584,1.432,5.327],.021,yellow)
  box(.584,1.461,5.327,.179,.107,.127,ink);block(.584,5.327,.52,.521)
- workshopFrame('south',verts,()=>{
+ })
+ workshopFrame('cartArm',verts,()=>{
  box(6.414,.434,.449,.614,.855,.579,steel);block(6.414,.449,.614,.579)
  face('omron',6.105,.457,.449,.553,.709)
  rod([6.414,.861,.449],[6.414,1.033,.449],.119,steel)
@@ -277,6 +291,9 @@ function buildAreas(wire){
  for(let [x,y,z] of [[6.414,1.031,.449],[6.448,1.526,.496],[6.179,1.36,.807]])rod([x-.105,y,z],[x+.105,y,z],.098,steel)
  wire(ink,.008,[6.339,.872,.428],[6.317,1.237,.49],[6.363,1.562,.537],[6.189,1.275,.755])
  })
+ workshopFrame('paneNorth',verts,()=>{
+ rod([5.141,2.793,5.907],[5.141,2.793,5.82],.183,ink)
+ rod([5.141,2.793,5.82],[5.141,2.793,5.809],.156,white)
  // Clip the measured clock dial to the round housing.
  const [cx,cy,cw,ch]=areas.uv.clock
  for(let i=0;i<48;i++)for(let a of [null,i*Math.PI/24,(i+1)*Math.PI/24]){
@@ -284,6 +301,7 @@ function buildAreas(wire){
   verts.push(5.141-u*.158,2.793+v*.158,5.807)
   uvs.push((cx+cw*(.5+.452*u))/2304,1-(cy+ch*(.5-.452*v))/2304)
  }
+ })
  const map=new T.TextureLoader().load(areas.image)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
  const g=new T.BufferGeometry()
@@ -295,8 +313,3 @@ function buildAreas(wire){
  surfaces.name='Workshop, analytics and assembly surfaces'
  scene.add(surfaces)
 }
-
-
-
-
-

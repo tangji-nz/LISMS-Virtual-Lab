@@ -1,20 +1,3 @@
-// Vendor meshes are posed once at build time. Axes in the source data are Z-up.
-function installArm(name,parts,x,y,z,heading){
- const arm=new T.Group()
- arm.name=name
- const bytes=b=>Uint8Array.from(atob(b),s=>s.charCodeAt(0))
- for(const [color,points,faces] of parts){
-  const geometry=new T.BufferGeometry()
-  geometry.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(bytes(points).buffer),v=>v/20000),3))
-  geometry.setIndex(new T.BufferAttribute(new Uint16Array(bytes(faces).buffer),1))
-  geometry.computeVertexNormals()
-  const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color,metalness:.095,roughness:.229,envMapIntensity:1.02}))
-  mesh.rotation.x=-Math.PI/2
-  arm.add(mesh)
- }
- arm.position.set(x,y,z);arm.rotation.y=heading
- scene.add(arm)
-}
 function lightRoom(){
  // A local reflection environment for painted housings and machined parts.
  const reflection=tex(1024,512,(g,w,h)=>{
@@ -29,15 +12,15 @@ function lightRoom(){
  })
  reflection.mapping=T.EquirectangularReflectionMapping
  scene.environment=reflection
- const hemi=new T.HemisphereLight(0xfffbf0,0xfff2ea,.86)
+ const hemi=new T.HemisphereLight(0xfff7ee,0xfff2ed,.72)
  scene.add(hemi);indoorLight()
- const sun=new T.DirectionalLight(0xfff6ed,1.02)
- sun.position.set(-2,12,-5);sun.target.position.set(0,0,1);scene.add(sun,sun.target)
+ const sun=new T.DirectionalLight(0xfff6ed,1.09)
+ sun.position.set(2.85,14,-2.1);sun.target.position.set(4,0,0);scene.add(sun,sun.target)
  const edge=Math.min(renderer.capabilities.maxTextureSize,matchMedia('(pointer:coarse)').matches?1536:3072)
  sun.shadow.mapSize.set(edge,edge)
- Object.assign(sun.shadow.camera,{left:-14.5,right:14.5,top:14,bottom:-14,near:.5,far:35})
+ Object.assign(sun.shadow.camera,{left:-9.7,right:9.7,top:9.3,bottom:-9.3,near:.5,far:35})
  sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.bias=-.00019;sun.shadow.normalBias=.013
+ sun.shadow.bias=-.000102;sun.shadow.normalBias=.008
  sun.castShadow=true
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  // Architecture and display poses are stationary. Keep the moving carrier separate.
@@ -46,7 +29,7 @@ function lightRoom(){
  scene.traverse(o=>{
   if(!o.isMesh||o.material.isMeshBasicMaterial||o.material.transparent)return
   o.receiveShadow=true
-  o.castShadow=!o.userData.overhead&&o.material!==materials.ceiling&&o.material!==materials.plaster&&o.parent!==pallet&&o.geometry.type!=='PlaneGeometry'
+  o.castShadow=!o.userData.overhead&&o.material!==materials.ceiling&&o.material!==materials.plaster&&!o.userData.moving&&o.geometry.type!=='PlaneGeometry'
  })
 }
 
@@ -59,7 +42,7 @@ function buildField(){
  const data=new Uint8Array(4*N),bounds=new T.Box3(),matrix=new T.Matrix4()
  scene.updateMatrixWorld()
  scene.traverse(o=>{
-  if(!o.isMesh||o.material.transparent||o.material.isMeshBasicMaterial||o.parent===pallet)return
+  if(!o.isMesh||o.material.transparent||o.material.isMeshBasicMaterial||o.userData.moving)return
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox()
   for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
    if(o.isInstancedMesh){o.getMatrixAt(i,matrix);matrix.premultiply(o.matrixWorld)}
@@ -68,7 +51,7 @@ function buildField(){
    const l=bounds.min,h=bounds.max
    // Skip diagonal braces, long rails and complex CAD beyond a local bounding volume.
    if((h.x-l.x)>.45&&(h.z-l.z)>.45&&h.y-l.y>.45)continue
-   const x0=Math.max(0,Math.floor(l.x*12+128)),x1=Math.min(X,Math.ceil(h.x*12+128))
+   const x0=Math.max(0,Math.floor(l.x*12+80)),x1=Math.min(X,Math.ceil(h.x*12+80))
    const y0=Math.max(0,Math.floor(l.y*12+4)),y1=Math.min(Y,Math.ceil(h.y*12+4))
    const z0=Math.max(0,Math.floor(l.z*12+104)),z1=Math.min(Z,Math.ceil(h.z*12+104))
    const weight=Math.min(1,.24+10*Math.min(h.x-l.x,h.y-l.y,h.z-l.z))
@@ -108,37 +91,40 @@ function indoorLight(){
   seen.add(m)
   const boxShape=o.isInstancedMesh&&o.geometry===cube&&m!==materials.plaster&&m!==materials.ceiling
   const prior=m.onBeforeCompile, floor=o.geometry.type==='PlaneGeometry'&&o.rotation.x===-Math.PI/2
-  m.customProgramCacheKey=()=>String(prior)+m.transparent+(m===materials.timber)+floor+boxShape+!!m.userData.screen+!!o.parent?.isGroup+(m===materials.metal)
+  m.customProgramCacheKey=()=>String(prior)+m.transparent+(m===materials.timber)+floor+boxShape+!!m.userData.screen+!!o.userData.moving+(m===materials.metal)+!!m.userData.cad+(m.userData.badge?.key||"")
   m.onBeforeCompile=shader=>{
    prior(shader)
-   Object.assign(shader.uniforms,baked,reflectPass.uniforms)
+   Object.assign(shader.uniforms,baked,reflectPass.uniforms,motionLight.uniforms)
    if(m.transparent)shader.uniforms.reflectWeight=m.userData.reflection
    shader.uniforms.labField={value:field}
-   shader.vertexShader='varying vec3 labPos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+   shader.vertexShader='varying vec3 labPos,finishPosition;\n'+shader.vertexShader.replace('#include <project_vertex>',`
     vec4 pointLab=vec4(transformed,1.);
     #ifdef USE_INSTANCING
      pointLab=instanceMatrix*pointLab;
     #endif
     labPos=(modelMatrix*pointLab).xyz;
+    finishPosition=${o.userData.moving?'position':'labPos'};
     #include <project_vertex>`)
-   shader.fragmentShader='uniform sampler2D patina,glassBuffer; uniform mat4 glassPV; uniform float reflectWeight; varying vec3 labPos; uniform highp sampler3D labField;\n'+probeShader+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   shader.fragmentShader='uniform sampler2D patina,glassBuffer; uniform mat4 glassPV; uniform float reflectWeight; varying vec3 labPos,finishPosition; uniform highp sampler3D labField;\n'+probeShader+cellShadowShader+shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 wn=inverseTransformDirection(normal,viewMatrix);
-    vec3 uvw=labPos*12.+vec3(128.,4.,104.);
+    vec3 uvw=labPos*12.+vec3(80.,4.,104.);
     vec3 dims=vec3(256.,52.,232.);
     float closeAO=texture(labField,(uvw+wn*2.1)/dims).r;
     float wideAO=texture(labField,(uvw+wn*4.2)/dims).g;
-    float visibility=exp(-1.23*closeAO-.96*wideAO);
-    float wx=min(abs(labPos.x+6.25),max(0.,abs(labPos.x-4.3)-2.35));
-    float wz=labPos.z+7.8;
-    float day=exp(-.17*wx*wx-.078*wz*wz)*smoothstep(-7.56,-7.35,labPos.x);
-    outgoingLight+=diffuseColor.rgb*vec3(.32,.59,1.05)*day*(.68-.48*wn.z);
-    ${floor?'outgoingLight+=vec3(.22,.48,.82)*day*pow(max(0.,normalize(cameraPosition-labPos).z),2.);':''}
-    visibility=mix(visibility,sqrt(visibility),smoothstep(2.55,3.35,labPos.y));
-    float workshop=smoothstep(4.9,6.5,labPos.z);
-    float spill=exp(-.18*pow(abs(labPos.x+6.25),2.)-.082*wz*wz);
-    outgoingLight+=diffuseColor.rgb*(vec3(.25,.39,.56)*spill+vec3(.17,.125,.109)*workshop);
+    float visibility=exp(-1.40*closeAO-1.08*wideAO);
+    float wx=min(abs(labPos.x+1.045),max(0.,abs(labPos.x-6.9)-2.77));
+    float wz=labPos.z+6.26;
+    float day=exp(-.17*wx*wx-.078*wz*wz)*smoothstep(-2.06,-1.87,labPos.x);
+    outgoingLight+=diffuseColor.rgb*vec3(.164,.289,.494)*day*(.76-.48*wn.z);
+    float aperture=exp(-.22*pow(abs(labPos.x+1.061),2.)-.172*wz*wz);
+    outgoingLight+=vec3(.075,.146,.283)*aperture*max(.0,wn.y)*(.21+.79*smoothstep(.35,.92,-normalize(labPos-cameraPosition).z));
+    ${floor?'outgoingLight+=vec3(.145,.273,.43)*day*pow(max(0.,normalize(cameraPosition-labPos).z),2.);':''}
+    visibility=mix(visibility,sqrt(visibility),smoothstep(2.42,3.05,labPos.y));
+    float workshop=smoothstep(3.3,4.9,labPos.z);
+    float spill=exp(-.18*pow(abs(labPos.x+1.045),2.)-.082*wz*wz);
+    outgoingLight+=diffuseColor.rgb*(vec3(.118,.18,.29)*spill+vec3(.144,.107,.092)*workshop);
     // Upper surfaces use the offline irradiance atlas. The alpha channel identifies desk height.
-    vec2 uvDeck=(labPos.xz+vec2(10.,8.))/vec2(20.,36.);
+    vec2 uvDeck=(labPos.xz+vec2(6.,8.8))/vec2(20.,36.);
     if(labPos.y<.008 && wn.y>.7){
      vec3 lit=texture2D(surfaceLight,uvDeck).rgb*1.635;
      visibility=mix(visibility,1.,.52);
@@ -149,40 +135,49 @@ function indoorLight(){
      float deck=1.-smoothstep(.005,.014,abs(labPos.y-tableY));
      outgoingLight*=mix(vec3(1.),clamp(lm.rgb*1.635,vec3(.17),vec3(1.25)),deck*.86);
     }
-    outgoingLight*=vec3(1.21,1.115,1.04)*mix(.94,1.12,smoothstep(.05,.8,labPos.y))*visibility;
+    outgoingLight*=vec3(1.175,1.075,1.004)*mix(.94,1.12,smoothstep(.05,.8,labPos.y))*visibility;
     ${m.userData.screen?`
      vec3 ref=reflect(normalize(labPos-cameraPosition),wn);
-     vec2 ceilingP=labPos.xz+ref.xz*(3.44-labPos.y)/max(.01,ref.y);
-     vec2 lampD=abs(mod(ceilingP+vec2(10.5,8.5),3.)-1.5);
-     float glint=exp(-dot(lampD*vec2(2.75,1.65),lampD*vec2(2.75,1.65)));
+     vec2 ceilingP=labPos.xz+ref.xz*(3.061-labPos.y)/max(.01,ref.y);
+     vec2 lampD=abs(mod(ceilingP+vec2(3.11,1.812),2.44)-1.22);
+     float glint=exp(-dot(lampD*vec2(4.3,1.45),lampD*vec2(4.3,1.45)));
      outgoingLight+=vec3(1.,.88,.76)*glint*.73*smoothstep(.092,.32,ref.y)*(1.-smoothstep(9.,14.,abs(ceilingP.y)));
     `:''}
     vec3 rayLab=normalize(labPos-cameraPosition);
-    vec3 onWindow=cameraPosition+rayLab*((cameraPosition.z+7.8)/max(.01,-rayLab.z));
-    vec2 deltaWindow=(onWindow.xy-vec2(-6.27,1.55))*vec2(.55,.47);
-    outgoingLight+=vec3(.067,.14,.22)*exp(-dot(deltaWindow,deltaWindow))*smoothstep(.5,.95,-rayLab.z)*(1.-smoothstep(3.7,5.6,cameraPosition.z))*smoothstep(-7.55,-7.35,cameraPosition.x)*(1.-smoothstep(-2.,.5,cameraPosition.x));
+    vec3 onWindow=cameraPosition+rayLab*((cameraPosition.z+6.26)/max(.01,-rayLab.z));
+    vec2 deltaWindow=(onWindow.xy-vec2(-1.035,1.55))*vec2(.55,.47);
+    outgoingLight+=vec3(.042,.091,.148)*exp(-dot(deltaWindow,deltaWindow))*smoothstep(.5,.95,-rayLab.z)*(1.-smoothstep(3.7,5.6,cameraPosition.z))*smoothstep(-2.06,-1.87,cameraPosition.x)*(1.-smoothstep(1.9,4.5,cameraPosition.x));
     ${floor?`
      vec3 floorRay=reflect(rayLab,wn);
-     vec2 lampUV=labPos.xz+floorRay.xz*3.44/max(.08,floorRay.y);
-     vec2 sep=abs(mod(lampUV+vec2(10.5,8.5),3.)-1.5);
-     float reflection=exp(-dot(sep*vec2(1.04,1.72),sep*vec2(1.04,1.72)));
+     vec2 lampUV=labPos.xz+floorRay.xz*3.061/max(.08,floorRay.y);
+     vec2 sep=abs(mod(lampUV+vec2(3.11,1.812),2.44)-1.22);
+     float reflection=exp(-dot(sep*vec2(2.6,1.09),sep*vec2(2.6,1.09)));
      outgoingLight+=vec3(.065,.058,.051)*reflection*smoothstep(.18,.54,floorRay.y)*visibility;
     `:''}
     // Glare compensation near the window when looking toward the darker aisle.
+    outgoingLight*=cellShadow(labPos,wn);
     float nearGlass=1.-smoothstep(-6.6,-3.3,cameraPosition.z);
     float towardDoor=smoothstep(.15,.95,viewMatrix[2][2]*-1.);
-    outgoingLight*=1.-.245*nearGlass*towardDoor;
-    ${o.parent?.isGroup?'outgoingLight*=vec3(.716,.721,.718);':''}
+    outgoingLight*=1.-.285*nearGlass*towardDoor;
+    float enter=smoothstep(.48,.92,viewMatrix[2][2])*(1.-smoothstep(1.5,5.,cameraPosition.x));
+    float work=smoothstep(3.27,4.17,labPos.z);
+    float analysis=smoothstep(3.45,5.1,labPos.x)*(1.-work);
+    vec3 bounce=vec3(1.118,1.114,1.11)+vec3(.147,.129,.083)*work+vec3(.255,.207,.173)*analysis;
+    bounce+=vec3(.261,.268,.273)*enter;
+    outgoingLight*=bounce;
+    float shine=exp(-.29*pow(abs(labPos.x+1.026),2.)-.095*wz*wz)*enter;
+    outgoingLight+=shine*(.055+.412*max(wn.y,0.)+.09*abs(wn.x))*vec3(.216,.435,.848);
+    ${m.userData.cad?'outgoingLight*=vec3(.657,.685,.702)*mix(.64,1.05,smoothstep(-.82,.84,wn.y));':''}
     ${m.transparent?glassShader:""}
     // Smooth shoulder to keep detail on pale equipment under the luminaires.
     vec3 excess=max(outgoingLight-.62,0.);
     outgoingLight=min(outgoingLight,vec3(.62))+.38*(1.-exp(-excess/.38));
     #include <opaque_fragment>`)
    const brushed=m===materials.metal
-   const lacquer=!!o.parent?.isGroup
+   const lacquer=!!o.userData.moving
    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
      #include <roughnessmap_fragment>
-     vec2 finishUV=vec2(labPos.x+labPos.z,labPos.y+.37*labPos.z-.22*labPos.x);
+     vec2 finishUV=vec2(finishPosition.x+finishPosition.z,finishPosition.y+.37*finishPosition.z-.22*finishPosition.x);
      vec3 wear=texture2D(patina,finishUV*1.32).rgb;
      vec3 grainLab=texture2D(giFinish,finishUV*2.2).rgb-.5;
      roughnessFactor=clamp(roughnessFactor+${brushed?'grainLab.r*.34': 'grainLab.g*.14'},.085,1.);
@@ -204,14 +199,27 @@ function indoorLight(){
      ${m.map?'roughnessFactor+=.13*(.55-dot(sampledDiffuseColor.rgb,vec3(.333)));':''}
     `).replace('#include <lights_fragment_maps>',`
      vec3 nLab=inverseTransformDirection(geometryNormal,viewMatrix);
-     vec3 flux=texture(giLight,(labPos*9.+vec3(96.,3.,78.)+nLab*1.95)/vec3(192.,39.,174.)).rgb;
+     vec3 flux=texture(giLight,(labPos*9.+vec3(60.,3.,85.2)+nLab*1.95)/vec3(192.,39.,174.)).rgb;
      flux=flux*flux*3.;
-     irradiance+=PI*min(vec3(1.48),flux*.726);
+     irradiance+=PI*min(vec3(1.18),flux*.55);
      radiance+=reflectedRoom(geometryNormal,geometryViewDir,material.roughness)*${brushed?'1.42':lacquer?'1.17':floor?'1.1':'.87'};
     `)
+   if(m.userData.badge){
+    const {decal,key}=m.userData.badge
+    const abb=key==='abb'
+    shader.uniforms.badge={value:decal}
+    shader.fragmentShader='uniform sampler2D badge;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec2 rel=finishPosition.xz-${abb?'vec2(.605,.681)':'vec2(.649,.891)'};
+     vec2 ab=${abb?'vec2(.777146,-.62932)':'vec2(.997314,-.073238)'};
+     vec2 labelUV=vec2(-sign(finishPosition.y)*dot(ab,rel),dot(vec2(-ab.y,ab.x),rel))/${abb?'vec2(.101,.041)':'vec2(.152,.045)'}+.5;
+     float printMask=texture2D(badge,labelUV).a*smoothstep(.029,.046,abs(finishPosition.y));
+     diffuseColor.rgb=mix(diffuseColor.rgb,${abb?'vec3(.67,.012,.006)':'vec3(.055,.022,.009)'},printMask);
+    `)
+   }
    if(floor)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
      #include <map_fragment>
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.59,.55,.52),.32);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.50,.47),.12);
     `)
    // Round the lighting normals within a few mm of each machined edge.
    if(boxShape){
@@ -234,14 +242,3 @@ function indoorLight(){
   }
  })
 }
-
-
-
-
-
-
-
-
-
-
-

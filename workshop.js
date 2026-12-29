@@ -1,42 +1,3 @@
-// Rotate whole fixtures, including collision, photographs and cable paths, before batching.
-function workshopFrame(mode,verts,emit){
- const [tx,tz]={front:[0,1.48],island:[7.64,-.48],seat:[.38,-.46],rail:[0,0],cart:[-.98,1.98],southGroup:[-.96,0],tripod:[-.19,.695],south:[0,-1.06],vise:[0,0],bench:[-2.73,8.38],lathe:[-7.54,8.59],wash:[-.015,9.66]}[mode]
- const start=new Map([...groups].map(([k,b])=>[k,b.ms.length])),i0=boxes.length,n=scene.children.length,v0=verts?.length||0
- emit()
- const m=new T.Matrix4().makeRotationY(Math.PI/2).setPosition(tx,0,tz)
- const translate=['front','cart','south','seat','rail','southGroup','tripod'].includes(mode)
- if(translate)m.makeTranslation(tx,0,tz)
- if(mode==='rail')m.makeScale(1,.892,1)
- if(mode==='vise')m.makeTranslation(-.54,.902,7.32).scale(new V(.69,.69,.69)).multiply(new T.Matrix4().makeTranslation(.54,-.902,-7.63))
- for(const [k,b] of groups)for(let i=start.get(k)||0;i<b.ms.length;i++)b.ms[i].premultiply(m)
- for(let i=i0;i<boxes.length;i++){
-  const [a,b,c,d]=boxes[i];boxes[i]=translate?[a+tx,b+tz,c+tx,d+tz]:[b+tx,tz-c,d+tx,tz-a]
- }
- for(let i=v0;i<(verts?.length||0);i+=3){new V().fromArray(verts,i).applyMatrix4(m).toArray(verts,i)}
- for(const o of scene.children.slice(n)){
-  if(o.geometry?.type==='TubeGeometry'){
-   for(const p of o.geometry.parameters.path.points)p.applyMatrix4(m)
-   o.geometry.applyMatrix4(m)
-  }else o.applyMatrix4(m)
- }
-}
-function buildHallWindow(){
- wall(-3.025,10,13.95,.16);wall(8.35,10,3.3,.16)
- box(5.325,.51,10,2.75,1.02,.16,'plaster')
- box(5.325,3.05,10,2.75,1,.16,'plaster')
- block(5.325,10,2.75,.16)
- for(let x of [3.95,6.70])box(x,1.785,10,.085,1.61,.212,ink)
- for(let y of [1.02,2.55])box(5.325,y,10,2.75,.083,.212,ink)
- for(let x of [4.79,5.66])box(x,1.785,9.975,.009,1.45,.017,steel)
- pane(5.325,1.785,9.995,2.665,1.45,.025)
- // Recessed passage with timber returns and overhead battens
- box(5,-.04,11.49,20,.08,2.98,teal)
- box(5,3.22,11.49,20,.08,2.98,'ceiling')
- box(5,1.6,12.94,20,3.2,.12,'timber')
- for(let x of [-4.95,14.95])box(x,1.6,11.5,.1,3.2,3,'plaster')
- for(let i=0;i<47;i++)box(-4+i*.4,3.11,11.48,.048,.16,2.88,0xb08766)
- for(let x of [2,4,6,8,10])for(let d of [-.13,.13])box(x+d,3.015,11.48,.19,.036,1.32,white)
-}
 function addWindowTools(wire){
   const verts=[],uvs=[]
  function patch(id,points,crop=[0,0,1,1]){
@@ -55,6 +16,7 @@ function addWindowTools(wire){
   const p=(s,t)=>[x+s*dx*w/2+t*dz*d/2,y,z+s*dz*w/2-t*dx*d/2]
   patch(id,[p(-1,1),p(1,1),p(1,-1),p(-1,-1)],crop)
  }
+ workshopFrame('tools',verts,()=>{
 
  for(let [x,w,id] of [[2.4,1.38,'glassC'],[3.87,1.38,'glassC'],[5.12,.95,'oak'],[6.11,.9,'glassB'],[7.12,1,'glassA'],[8.44,1.52,'glassC']]){
   const z=id==='oak'?12.63:12.76
@@ -63,15 +25,15 @@ function addWindowTools(wire){
   if(id==='oak')rod([x+.35,.78,z-.09],[x+.35,1.29,z-.09],.018,steel)
  }
  const lime=0xc9d11b,red=0xc33820
- box(7.14,1.957,9.88,.79,.54,.066,ink)
- face('drills',7.14,1.966,9.842,.76,.49,-1,0)
- for(let x of [6.76,7.52])box(x,1.97,9.749,.026,.54,.29,ink)
- for(let y of [1.72,1.87,2.23])box(7.14,y,9.74,.784,.03,.31,y>2?lime:ink)
+ box(7.14,1.765,9.88,.79,.54,.066,ink)
+ face('drills',7.14,1.774,9.842,.76,.49,-1,0)
+ for(let x of [6.76,7.52])box(x,1.778,9.749,.026,.54,.29,ink)
+ for(let y of [1.528,1.678,2.038])box(7.14,y,9.74,.784,.03,.31,y>2?lime:ink)
  for(let i=0;i<4;i++){
-  let x=6.87+.18*i,y=1.49-(i===2?.089:0)
-  box(x,1.763,9.687,.126,.079,.173,ink)
-  box(x,1.705,9.685,.107,.047,.152,lime)
-  rod([x,1.69,9.687],[x,y,9.66],.034,ink)
+  let x=6.87+.18*i,y=1.298-(i===2?.089:0)
+  box(x,1.571,9.687,.126,.079,.173,ink)
+  box(x,1.513,9.685,.107,.047,.152,lime)
+  rod([x,1.498,9.687],[x,y,9.66],.034,ink)
   rod([x,y,9.78],[x,y,9.567],.061,i%2?ink:lime)
   rod([x,y,9.57],[x,y,9.527],.05,steel)
   rod([x,y,9.53],[x,y,9.47],.033,ink)
@@ -120,9 +82,9 @@ function addWindowTools(wire){
  }
  for(let i=0;i<2;i++){
   const x=6.91+i*.33
-  rod([x-.104,2.309,9.713],[x+.096,2.309,9.713],.066,i?teal:lime)
-  rod([x-.13,2.309,9.713],[x-.092,2.309,9.713],.052,ink)
-  rod([x+.08,2.309,9.713],[x+.168,2.259,9.77],.033,ink)
+  rod([x-.104,2.117,9.713],[x+.096,2.117,9.713],.066,i?teal:lime)
+  rod([x-.13,2.117,9.713],[x-.092,2.117,9.713],.052,ink)
+  rod([x+.08,2.117,9.713],[x+.168,2.067,9.77],.033,ink)
  }
  box(7.073,.967,8.804,.192,.128,.26,blue)
  for(let z of [8.725,8.866]){
@@ -131,6 +93,7 @@ function addWindowTools(wire){
  }
  rod([7.073,.997,8.558],[7.073,.997,8.918],.026,steel)
  rod([7.073,.843,8.565],[7.073,1.055,8.565],.01,steel)
+ })
   const map=new T.TextureLoader().load(shopAtlas.image)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
  const g=new T.BufferGeometry()
@@ -142,9 +105,3 @@ function addWindowTools(wire){
  surfaces.name='Corridor glazing and bench tools'
  scene.add(surfaces)
 }
-
-
-
-
-
-

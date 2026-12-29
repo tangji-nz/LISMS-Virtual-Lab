@@ -12,24 +12,89 @@
 dialog:has(.device){width:min(690px,92vw)}.device{display:block;width:100%;height:auto}dialog{max-height:86vh;overflow:auto;touch-action:pan-y}html.looking,html.looking *{cursor:none!important}
 html.looking body>*:not(#world){pointer-events:none!important}
 #world{outline:0}
-</style></head>
-<body><canvas tabindex="-1" id="world"></canvas>
+</style><link rel="stylesheet" href="flow.css?v=flow-r1"></head>
+<body>
+<div id="arrival" role="status">
+ <div><img alt="" width="50" height="50" src="favicon.svg"><strong>LISMS</strong></div>
+ <span id="entryStatus">Loading the virtual lab…</span>
+ <i aria-hidden="true"></i><button hidden type="button" id="retry">Reload</button>
+</div>
+<script>
+(()=>{
+ const gate=document.getElementById('arrival'),label=document.getElementById('entryStatus'),retry=document.getElementById('retry')
+ const cn=navigator.language.toLowerCase().startsWith('zh')
+ label.textContent=cn?'正在加载虚拟实验室…':'Loading the virtual lab…'
+ retry.textContent=cn?'重新加载':'Reload'
+ retry.onclick=()=>location.reload()
+ function fail(e){
+  if(e.target!==window&&e.target.tagName!=='SCRIPT')return
+  if(gate.classList.contains('ready'))return
+  label.textContent=cn?'无法载入场景。请检查网络与浏览器的硬件加速设置。':'Could not load the lab. Check the connection and browser graphics acceleration.'
+  retry.hidden=false
+ }
+ window.addEventListener('error',fail,true)
+ window.enterLab=()=>{
+  window.removeEventListener('error',fail,true)
+  gate.classList.add('ready')
+  setTimeout(()=>gate.remove(),400)
+ }
+})()
+</script>
+<canvas tabindex="-1" id="world"></canvas>
 <header class="glass"><svg viewBox="0 0 36 36" style="stroke-width:3"><path d="M18 2 33 10.5V26L18 34 3 26V10.5Z M3 10.5 18 19 33 10.5M18 19V34M11 6 26 15V23"/></svg><strong>LISMS</strong><div id="location"><small>VIRTUAL LAB &nbsp; / &nbsp; LEVEL 8</small><span id="area"></span></div></header>
-<nav><button id="look" aria-pressed="false">L</button><button id="lang">EN</button><button id="help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14M12 17v.1"/></svg></button><button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></nav>
+<nav><button id="launch" type="button" hidden></button><button id="look" aria-pressed="false">L</button><button id="lang">EN</button><button id="help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14M12 17v.1"/></svg></button><button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></nav>
 <div id="dot"></div><button class="glass" id="plan"><span><b id="mapTitle"></b><svg viewBox="0 0 24 24"><path d="M5 19 19 5M8 5H19V16"/></svg></span><canvas width="352" height="294" id="map"></canvas></button>
 <button id="photo" class="glass"><img id="thumb" alt=""><span><span id="switch"></span><small id="station"></small></span><svg viewBox="0 0 24 24"><path d="M9 6 15 12 9 18"/></svg></button>
+<section id="transport" hidden>
+ <div class="session"><span id="partNo"></span><span id="stage"></span><span id="totals"></span><span id="duration"></span></div>
+ <div class="playback">
+  <button id="play"></button>
+  <input id="timeline" type="range" min="0" max="63" step=".01" value="0">
+  <button id="speed"></button><button id="follow"></button><button id="exitDemo"></button>
+ </div>
+</section>
 <div id="notice" hidden></div><div id="guide"></div><button id="action" hidden></button><div id="stick"><b></b></div><dialog id="panel"></dialog>
-<script src="three.min.js"></script><script src="assets/materials.js"></script><script src="interior.js"></script><script src="models/abb.js"></script><script src="models/kr10.js"></script><script src="models/fr3.js"></script><script src="assets/baked.js"></script><script src="assets/surfaceLight.js"></script><script src="baking.js"></script><script src="rendering.js"></script><script src="cell.js"></script><script src="details.js"></script><script src="finish.js"></script><script src="assets/measured.js"></script><script src="survey.js"></script><script src="assets/areas.js"></script><script src="areas.js"></script><script src="assets/relief.js"></script><script src="assets/fan-field.js"></script><script src="relief.js"></script><script src="assets/shopAtlas.js"></script><script src="workshop.js"></script><script src="calibration.js"></script><script src="lab.js"></script><script src="assets/kukaGS.js"></script><script src="assets/abbGS.js"></script><script src="assets/fr3GS.js"></script><script src="field.js"></script><script src="walk.js"></script></body></html>
-
-
-
-
-
-
-
-
-
-
-
-
-
+<script defer src="three.min.js?v=flow-r1"></script>
+<script defer src="assets/materials.js?v=flow-r1"></script>
+<script defer src="interior.js?v=flow-r1"></script>
+<script defer src="models/abb.js?v=flow-r1"></script>
+<script defer src="models/kr10.js?v=flow-r1"></script>
+<script defer src="models/fr3.js?v=flow-r1"></script>
+<script defer src="assets/baked.js?v=flow-r1"></script>
+<script defer src="assets/surfaceLight.js?v=flow-r1"></script>
+<script defer src="baking.js?v=flow-r1"></script>
+<script defer src="shadow.js?v=flow-r1"></script>
+<script defer src="rendering.js?v=flow-r1"></script>
+<script defer src="cell.js?v=flow-r1"></script>
+<script defer src="details.js?v=flow-r1"></script>
+<script defer src="finish.js?v=flow-r1"></script>
+<script defer src="assets/measured.js?v=flow-r1"></script>
+<script defer src="survey.js?v=flow-r1"></script>
+<script defer src="assets/areas.js?v=flow-r1"></script>
+<script defer src="areas.js?v=flow-r1"></script>
+<script defer src="assets/relief.js?v=flow-r1"></script>
+<script defer src="assets/fan-field.js?v=flow-r1"></script>
+<script defer src="relief.js?v=flow-r1"></script>
+<script defer src="assets/shopAtlas.js?v=flow-r1"></script>
+<script defer src="workshop.js?v=flow-r1"></script>
+<script defer src="calibration.js?v=flow-r1"></script>
+<script defer src="assets/surfaces.js?v=flow-r1"></script>
+<script defer src="placement.js?v=flow-r1"></script>
+<script defer src="architecture.js?v=flow-r1"></script>
+<script defer src="installation.js?v=flow-r1"></script>
+<script defer src="models/joints.js?v=flow-r1"></script>
+<script defer src="mechanics.js?v=flow-r1"></script>
+<script defer src="line.js?v=flow-r1"></script>
+<script defer src="fittings.js?v=flow-r1"></script>
+<script defer src="production.js?v=flow-r1"></script>
+<script defer src="doors.js?v=flow-r1"></script>
+<script defer src="assets/fixtures.js?v=flow-r1"></script>
+<script defer src="refinements.js?v=flow-r1"></script>
+<script defer src="lab.js?v=flow-r1"></script>
+<script defer src="assets/kukaGS.js?v=flow-r1"></script>
+<script defer src="assets/abbGS.js?v=flow-r1"></script>
+<script defer src="assets/fr3GS.js?v=flow-r1"></script>
+<script defer src="field.js?v=flow-r1"></script>
+<script defer src="demo.js?v=flow-r1"></script>
+<script defer src="walk.js?v=flow-r1"></script>
+</body></html>

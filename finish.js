@@ -55,7 +55,7 @@ function setupGlass(){
   const changed=current!==target;current=target
   if(!target)return
   const fade=T.MathUtils.smoothstep(5-best,0,1.2)
-  target.material.userData.reflection.value=fade*(target.position.z>9.98?.54:1)
+  target.material.userData.reflection.value=fade*(target.position.z>6.78?.54:1)
   if(!changed&&time-lastTime<500&&(time-lastTime<24||cam.position.distanceToSquared(last)<.000025))return
   const {width:w,height:h,depth:d}=target.geometry.parameters
   const center=target.position,n=w<d?new V(1,0,0):new V(0,0,1)
@@ -88,11 +88,11 @@ const glassShader=`
  vec4 pp=glassPV*vec4(labPos,1.);
  vec2 coords=.5+.5*pp.xy/max(.001,pp.w);
  vec3 planar=texture2D(glassBuffer,clamp(coords,.003,.997)).rgb;
- vec2 lightHit=labPos.xz+ray.xz*(3.43-labPos.y)/max(.01,ray.y);
- vec2 grid=abs(mod(lightHit+vec2(10.5,8.5),3.)-1.5);
- float lamp=exp(-dot(grid*vec2(1.45,7.),grid*vec2(1.45,7.)))*smoothstep(.12,.45,ray.y);
+ vec2 lightHit=labPos.xz+ray.xz*(3.061-labPos.y)/max(.01,ray.y);
+ vec2 grid=abs(mod(lightHit+vec2(3.11,1.812),2.44)-1.22);
+ float lamp=exp(-dot(grid*vec2(6.1,1.47),grid*vec2(6.1,1.47)))*smoothstep(.12,.45,ray.y);
  vec3 reflected=mix(localSky*.77+lamp*.59,planar*.61+localSky*.31+lamp*1.29,reflectWeight);
- float strength=clamp(.061+fres*.89+opacity*.41+.17*lamp+.23*reflectWeight,.075,.83);
+ float strength=clamp(.061+fres*.89+opacity*.209+.17*lamp+.143*reflectWeight,.075,.83);
  diffuseColor.a=strength;
  outgoingLight=reflected*vec3(.79,.93,.9)+vec3(.014,.025,.027);
 `
@@ -130,6 +130,3 @@ function desktopMap(terrain){
   for(let i=0;i<8;i++){g.fillStyle=['#d8edf9','#4087b8','#e7b452'][i%3];g.fillRect(302+i*21,h-15,12,12)}
  })
 }
-
-
-

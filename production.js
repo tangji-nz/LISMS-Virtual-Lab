@@ -1,0 +1,231 @@
+// A deterministic four-part demonstration. A single timeline owns the drive,
+// both arms and the gripped part. Seeking never integrates a simulated time step.
+const Cycle=(()=>{
+ const period=13.4,finish=3*period+22.8,grip=.108,open=.143,baseZ=-3.69
+ const bluePart=0x167ab5,amberPart=0xe57821
+ const sat=x=>Math.min(1,Math.max(0,x))
+ function ramp(t,a,b){let p=sat((t-a)/(b-a));return p*p*p*(10+p*(-15+p*6))}
+ // Symmetric finite acceleration with a constant conveyor feed between ramps.
+ function drive(t,a,b,r=.18){
+  const p=sat((t-a)/(b-a)),u=Math.min(p,1-p)
+  let d=u<r?r*(u/r)**3*(1-.5*u/r):u-.5*r
+  return p<.5?d/(1-r):1-d/(1-r)
+ }
+ const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u)
+ const plus=(a,h)=>[a[0],a[1]+h,a[2]]
+ const homeA=[49.2,49,-17,-6,28,-16],homeK=[59.8,-61.5,65.7,7,28,10]
+ function makeRigs(){
+  const abb=Mech.arm('abb','ABB IRB 1300-11/0.9',abbModel,-.34,.579,-2.982,-Math.PI/2,{tool:true})
+  const kr=Mech.arm('kr10','KUKA KR 10 R1100-2',kr10Model,1.746,.35,baseZ,-Math.PI/2,{tool:true})
+  // The window-side ABB has no readable nameplate. The second set of CAD
+  // links is a visual proxy only, fitted to the measured raised silhouette.
+  const windowArm=Mech.arm('abb','ABB · window',abbModel,-.016,.571,-5.121,-.87)
+  const fr=Mech.arm('fr3','Franka Research 3',fr3Model,2.283,1.048,-2.253,-Math.PI/2)
+  for(let r of [abb,windowArm]){
+   r.wire([[1,-.095,-.096,.315],[2,.052,-.156,.561],[2,.232,-.125,.792],[3,.388,-.124,.962],[3,.483,-.048,.967],[4,.553,.003,.823],[4,.598,.02,.757]],.012)
+   r.wire([[4,.514,.06,.77],[4,.651,.079,.71],[5,.723,.084,.595],[5,.785,.074,.54],[6,.776,.021,.49]],.0054,0xab281c)
+   r.wire([[4,.588,-.069,.748],[4,.694,-.082,.737],[5,.789,-.062,.612],[5,.813,-.048,.532],[6,.796,-.014,.496]],.0044,0x303233)
+  }
+  kr.wire([[1,-.106,-.08,.13],[2,.002,-.082,.455],[2,.165,-.072,.747],[3,.241,-.059,.933],[3,.341,.014,.988],[3,.389,.092,.912],[3,.436,.088,.84],[4,.588,.054,.806],[4,.722,.018,.79],[5,.797,-.029,.83],[6,.883,-.025,.817]],.0061,0xd2d2c5)
+  kr.wire([[4,.628,-.073,.864],[4,.746,-.084,.878],[5,.851,-.083,.842],[6,.914,-.045,.81],[6,.938,.002,.798]],.0055)
+  fr.wire([[0,-.062,.025,.063],[0,-.09,.034,.02],[0,-.146,.03,-.07],[0,-.14,.045,-.25]],.008)
+  for(let r of [abb,kr,windowArm])jointDetails(r)
+  abb.pose(homeA);kr.pose(homeK);fr.pose([0,-23,0,-156,0,133,45,-45])
+  windowArm.pose([0,24,-59,0,1,0])
+  return {abb,kr,fr,windowArm}
+ }
+ function unit(parent,i){
+  const c=i%2?amberPart:bluePart
+  const o=Mech.part(parent,(B,C,R,add)=>{
+   // Colour-coded machined hubs with a recessed bore, chamfers and flange holes.
+   for(let [h,w,a,b,col] of [[-.031,.008,.061,.061,0xc0c6c6],[-.025,.005,.054,.061,c],[0,.046,.054,.054,c],[.025,.005,.061,.054,c],[.029,.004,.061,.061,c],[.033,.004,.058,.061,0xc6d0ce]]){
+    add(new T.CylinderGeometry(a,b,w,48,1,true),col,0,h,0)
+   }
+   for(let [h,inner,outer,col,sign] of [[.035,.018,.031,0x96a8b1,1],[.035,.031,.058,c,1],[-.035,.018,.061,0x949da3,-1],[.023,.054,.061,c,-1],[-.023,.054,.061,0xa2a7ab,1]]){
+    add(new T.RingGeometry(inner,outer,48),col,0,h,0,-Math.PI/2*sign)
+   }
+   add(new T.CylinderGeometry(.018,.018,.07,32,1,true,0,-2*Math.PI),0x3c4345,0,0,0)
+   for(let j=0;j<6;j++){
+    let x=.044*Math.cos(Math.PI*j/3),z=.044*Math.sin(Math.PI*j/3)
+    C(x,.035,z,.0046,.0008,0x25323a,0,0,0,10)
+    R(x,.035,z,.0047,.00065,0xb0bfc1,Math.PI/2)
+   }
+   R(0,.0345,0,.029,.0018,0xdee2db,Math.PI/2)
+   for(let s of [-1,1])R(0,.016*s,0,.0533,.0014,0x415361,Math.PI/2)
+  },.34,.24)
+  o.name='Hub '+(i+1)
+  return o
+ }
+ function slot(i){return [2.315+.209*(i>>1),.846,-3.181+.223*(i%2)]}
+ function rack(parent){
+  const table=new T.Group();parent.add(table)
+  table.position.set(2.421,0,-3.07)
+  Mech.part(table,(B,C,R)=>{
+   const dark=0x243138
+   B(0,.754,0,.575,.058,.556,0x727d84)
+   B(0,.786,0,.571,.009,.551,0xc5caca)
+   for(const s of [-1,1]){
+    B(0,.69,.22*s,.491,.047,.04,steel)
+    B(.23*s,.69,0,.04,.047,.414,steel)
+    B(.231*s,.212,0,.039,.048,.427,steel)
+    B(0,.216,.22*s,.488,.035,.037,steel)
+    for(const j of [-1,1]){
+     const x=.23*s,z=.219*j
+     B(x,.402,z,.044,.673,.044,steel);B(x+s*.0224,.405,z,.003,.627,.009,dark)
+     C(x,.055,z,.014,.059,dark);C(x,.022,z,.039,.035,dark)
+     B(x,.74,z,.071,.012,.071,dark)
+    }
+    const c=s<0?bluePart:amberPart
+    B(0,.8,s*.1115,.49,.021,.201,0x283740)
+    for(let d of [-1,1]){
+     B(0,.814,s*.1115+d*.097,.496,.029,.009,c)
+     B(d*.242,.814,s*.1115,.013,.029,.199,c)
+     C(d*.1045,.811,s*.1115,.071,.001,0x62717c)
+     R(d*.1045,.812,s*.1115,.067,.003,0x89949c,Math.PI/2)
+     C(d*.1045,.818,s*.1115,.014,.018,steel)
+    }
+    B(.29,.747,s*.106,.011,.036,.184,c)
+   }
+   B(0,.243,0,.414,.024,.398,0x313a3d)
+   B(0,.351,0,.31,.19,.311,0x24505a);B(0,.445,0,.323,.023,.321,0x202d35)
+  },.29,.36)
+  return table
+ }
+ // Photoeye lamps report occupancy. A short blue or amber light strip shows
+ // the reserved tray pocket before the robot places the part, then turns green.
+ function indicators(parent,route,items){
+  function lens(x,y,z,w,d){
+   const m=new T.MeshBasicMaterial({color:0x38434b})
+   const o=Mech.mesh(parent,new T.BoxGeometry(w,.004,d),m,x,y,z)
+   o.userData.indicator=true
+   return m.color
+  }
+  const pilot=lens(-1.76,.5,-2.92,.025,.013)
+  const gates=[route.A,route.K].map(s=>{
+   let {x,z,dx,dz}=route.at(s)
+   return [-1,1].map(f=>lens(x+dx*.19*f,.921,z+dz*.19*f,.019,.019))
+  })
+  const lamps=items.map((h,i)=>{
+   const [x,,z]=slot(i)
+   return [-1,1].map(side=>lens(x,.8305,z+side*.097,.096,.0076))
+  })
+  return t=>{
+   const green=0x5df1ac,off=0x324149
+   const u=t%period
+   pilot.setHex(u>=1.085&&u<6.71?green:off)
+   const loaded=items.some(h=>h.userData.owner==='return')
+   for(let k of gates[0])k.setHex(loaded&&u>=6.92&&u<=8.15?green:off)
+   for(let k of gates[1])k.setHex(t>period&&u>=1.93&&u<3.45?green:off)
+   for(let [i,pair] of lamps.entries()){
+    const h=items[i],time=t-period*i
+    const color=h.userData.owner==='tray'?green:time>15.1&&(time<19.58)?(i%2?0xffac45:0x46ceff):off
+    for(let lamp of pair)lamp.setHex(color)
+   }
+  }
+ }
+ function rails(){
+  const group=new T.Group();scene.add(group)
+  const {part}=Mech
+  part(group,(B,C,R)=>{
+   B(0,.19,0,.47,.132,.483,0xd15a19)
+   C(0,.302,0,.15,.091,steel);C(0,.257,0,.169,.018,ink)
+   for(let i=0;i<12;i++)C(.13*Math.cos(i*.524),.348,.13*Math.sin(i*.524),.009,.015,ink)
+   for(let s of [-1,1]){B(.15*s,.138,0,.091,.057,.468,0x414850);B(.205*s,.216,0,.045,.048,.412,0x333a42)}
+   for(let i=0;i<20;i++){
+    let a=-1.65+i*.185
+    C(.199*Math.cos(a),.27,.205*Math.sin(a),.024,.054,0x24292e)
+   }
+  })
+  group.position.set(1.746,0,baseZ)
+  return group
+ }
+ function create(){
+  const rigs=makeRigs(),{abb,kr}=rigs,route=makeReturn()
+  const props=new T.Group(),sim=new T.Group();scene.add(props,sim)
+  const lines=buildLines(route,props,sim),table=rack(sim),slide=rails()
+  const hubs=Array.from({length:4},(_,i)=>unit(sim,i))
+  const signal=indicators(sim,route,hubs)
+  const pick=[-.975,.699,-2.92],a=route.at(route.A),k=route.at(route.K),put=[a.x,.935,a.z],take=[k.x,.935,k.z]
+  const pose=(r,xyz,slide=0,roll=0)=>Mech.solve(r,xyz,slide,roll)
+  const blend=(x,y,t,l,h)=>mix(x,y,ramp(t,l,h))
+  const q0=pose(abb,plus(pick,.162)),q1=pose(abb,plus(pick,.385)),q2=pose(abb,plus(put,.129),0,-25)
+  const kp=pose(kr,plus(take,.166)),kh=pose(kr,plus(take,.20))
+  function runABB(t){
+   let q
+   if(t<3.08)q=blend(homeA,q0,t,.62,3.04)
+   else if(t<4)q=pose(abb,plus(pick,.162*(1-ramp(t,3.185,3.63))))
+   else if(t<4.62)q=pose(abb,plus(pick,.385*ramp(t,4,4.61)))
+   else if(t<6.4)q=blend(q1,q2,t,4.62,6.38)
+   else if(t<7.78)q=pose(abb,plus(put,.129*(1-ramp(t,6.4,6.88)+ramp(t,7.21,7.77))),0,-25)
+   else q=blend(q2,homeA,t,7.81,9.57)
+   abb.pose(q,open-(open-grip)*(ramp(t,3.65,3.94)-ramp(t,6.93,7.18)))
+  }
+  function runKR(t,i){
+   let q,s=0,goal=slot(i)
+   const rail=.338,roll=i%2?-24:26
+   if(t<15.48)q=blend(homeK,kp,t,13.88,15.46)
+   else if(t<16.4)q=pose(kr,plus(take,.166*(1-ramp(t,15.5,16.05))))
+   else if(t<17.04)q=pose(kr,plus(take,.20*ramp(t,16.4,17.03)))
+   else if(t<18.99){
+    s=rail*ramp(t,17.08,18.9)
+    q=blend(kh,pose(kr,plus(goal,.166),rail,roll),t,17.04,18.97)
+   }else if(t<20.44){
+    s=rail;q=pose(kr,plus(goal,.166*(1-ramp(t,19,19.53)+ramp(t,19.91,20.43))),s,roll)
+   }else{
+    s=rail*(1-ramp(t,20.48,22.32))
+    q=blend(pose(kr,plus(goal,.166),rail,roll),homeK,t,20.45,22.55)
+   }
+   kr.pose(q,open-(open-grip)*(ramp(t,16.08,16.36)-ramp(t,19.58,19.87)),s)
+   slide.position.z=baseZ+s
+  }
+  function update(time){
+   let i=Math.min(3,Math.floor(time/period)),t=time-period*i
+   runABB(t)
+   const j=Math.max(0,Math.min(3,Math.floor((time-11)/period)))
+   runKR(time-j*period,j)
+   let d=0,b=0
+   for(let n=0;n<4;n++){
+    d+=(n?.465:.78)*drive(time-n*period,.08,1.085,.23)
+    b+=route.stroke*drive(time-n*period,7.89,15.39,.104)
+   }
+   // Dock the forks in the gap under the pallet. Transfer the load only
+   // on contact, then reverse the sequence to return the empty carrier.
+   const raised=.139*(ramp(t,1.11,1.535)-ramp(t,6.26,6.71))
+   const raise=raised-.029*(ramp(t,2.162,2.394)-ramp(t,5.294,5.56))
+   const reach=.542*(drive(t,1.561,2.152,.23)-drive(t,2.383,3.152,.23)
+                  +drive(t,4.51,5.284,.23)-drive(t,5.583,6.219,.23))
+   const dy=t<2.156||t>5.57?raise:Math.max(.125,raise)
+   const dx=t>2.35&&t<5.29?.542-reach:0
+   lines.step(d,b,dx,dy,i,raise,reach)
+   for(let n=0;n<4;n++){
+    let h=hubs[n],p=h.position,u=time-period*n
+    if(u<3.96){
+     p.copy(lines.infeed[n].position);p.y+=.07;h.rotation.y=0;h.userData.owner='infeed'
+    }else if(u<6.93){
+     p.copy(abb.tcp);h.rotation.y=Mech.rad*(abb.q[0]-q0[0]-abb.q[5])
+     h.userData.owner='ABB'
+    }else if(u<16.39){
+     const P=route.at(route.A+b-n*route.stroke)
+     p.set(P.x,.935,P.z);h.rotation.y=Mech.rad*(q2[0]-q0[0]-q2[5])+P.a-a.a
+     h.userData.owner='return'
+    }else if(u<19.58){
+     p.copy(kr.tcp);h.rotation.y=Mech.rad*(q2[0]-q0[0]-q2[5]+kp[0]-kr.q[0]+kr.q[5])+k.a-a.a
+     h.userData.owner='KUKA'
+    }else{
+     p.set(...slot(n));h.rotation.y=Mech.rad*(q2[0]-q0[0]-q2[5]+kp[0]-pose(kr,slot(n),.338)[0]-(n%2?-24:26))+k.a-a.a
+     h.userData.owner='tray'
+    }
+   }
+   signal(time)
+   return hubs.filter(h=>h.userData.owner==='tray').length
+  }
+  function enable(on){
+   props.visible=!on;sim.visible=on
+   if(on)update(0)
+   else{abb.pose(homeA,open);kr.pose(homeK,open);slide.position.z=baseZ;lines.step(0,0,0,0,0)}
+  }
+  enable(false)
+  return {route,rigs,hubs,table,props,sim,lines,pick,put,take,slot,enable,update}
+ }
+ return {create,period,finish,ramp}
+})()
